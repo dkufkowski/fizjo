@@ -53,189 +53,36 @@
       transition: stroke-dashoffset 0.1s linear;
     }
 
-    /* Gwarantowana wysokość kontenerów ilustracji SVG */
+    /* Gwarantowana wysokość kontenerów ilustracji 3D */
     #viz-stage {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 170px;
+      height: 180px;
       background: #080f1d;
     }
     @media (min-width: 640px) {
       #viz-stage {
-        height: 235px;
+        height: 250px;
       }
     }
-    #viz-stage svg,
-    #viz-zoom-stage svg,
-    .thumb-svg-stage svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
     #viz-zoom-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      height: 300px;
+      height: 260px;
       background: #080f1d;
     }
     @media (min-width: 640px) {
       #viz-zoom-stage {
-        height: 380px;
+        height: 420px;
       }
-    }
-    .thumb-svg-stage {
-      width: 100%;
-      height: 148px;
-      background: #080f1d;
-    }
-
-    /* Animacje fizjoterapeutyczne SVG */
-    @keyframes ftRollMed {
-      0%, 100% { transform: translateX(-14px); }
-      50% { transform: translateX(14px); }
-    }
-    @keyframes ftRollShort {
-      0%, 100% { transform: translateX(-7px); }
-      50% { transform: translateX(7px); }
-    }
-    @keyframes ftRollLong {
-      0%, 100% { transform: translateX(-24px); }
-      50% { transform: translateX(24px); }
-    }
-    @keyframes ftRollDiag {
-      0%, 100% { transform: translate(-11px, 6px); }
-      50% { transform: translate(11px, -6px); }
-    }
-    @keyframes ftSpinMed {
-      0%, 100% { transform: rotate(-20deg); }
-      50% { transform: rotate(20deg); }
-    }
-    @keyframes ftSpinShort {
-      0%, 100% { transform: rotate(-10deg); }
-      50% { transform: rotate(10deg); }
-    }
-    @keyframes ftSpinLong {
-      0%, 100% { transform: rotate(-34deg); }
-      50% { transform: rotate(34deg); }
-    }
-    @keyframes ftHipLift {
-      0%, 14% { transform: rotate(0deg); }
-      28%, 74% { transform: rotate(-26deg); }
-      88%, 100% { transform: rotate(0deg); }
-    }
-    @keyframes ftMusclePulse {
-      0%, 100% { opacity: 0.62; }
-      50% { opacity: 1; }
-    }
-    @keyframes ftAnchorPulse {
-      0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(1.22); opacity: 0.4; }
-    }
-    .anim-roll-med { animation: ftRollMed 3.8s ease-in-out infinite; }
-    .anim-roll-short { animation: ftRollShort 3.0s ease-in-out infinite; }
-    .anim-roll-long { animation: ftRollLong 4.6s ease-in-out infinite; }
-    .anim-roll-diag { animation: ftRollDiag 3.8s ease-in-out infinite; }
-    .anim-roller-med { animation: ftSpinMed 3.8s ease-in-out infinite; }
-    .anim-roller-short { animation: ftSpinShort 3.0s ease-in-out infinite; }
-    .anim-roller-long { animation: ftSpinLong 4.6s ease-in-out infinite; }
-    .anim-hip9090-lift { animation: ftHipLift 6.5s ease-in-out infinite; }
-    .anim-muscle-pulse { animation: ftMusclePulse 2.4s ease-in-out infinite; }
-    .anim-anchor-pulse { animation: ftAnchorPulse 2.0s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-
-    .viz-paused svg * {
-      animation-play-state: paused !important;
     }
   </style>
 </head>
 <body class="min-h-screen bg-deepbg text-slate-100 flex flex-col selection:bg-emerald-500/30">
-
-  <!-- Wspólne definicje gradientów i filtrów SVG dla wszystkich ilustracji -->
-  <svg width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <linearGradient id="ft-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#070d1b"/>
-        <stop offset="65%" stop-color="#0b1528"/>
-        <stop offset="100%" stop-color="#07101f"/>
-      </linearGradient>
-      <radialGradient id="ft-spot" cx="50%" cy="48%" r="48%">
-        <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.34"/>
-        <stop offset="65%" stop-color="#0f1e38" stop-opacity="0.10"/>
-        <stop offset="100%" stop-color="#070d1b" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="ft-mat" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1e2c45"/>
-        <stop offset="100%" stop-color="#0f172a"/>
-      </linearGradient>
-      <radialGradient id="ft-shadow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#020617" stop-opacity="0.82"/>
-        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="ft-skin" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f3cba9"/>
-        <stop offset="100%" stop-color="#d49c76"/>
-      </linearGradient>
-      <linearGradient id="ft-skin-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#c99674"/>
-        <stop offset="100%" stop-color="#9a6e52"/>
-      </linearGradient>
-      <linearGradient id="ft-shirt" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#3b82f6"/>
-        <stop offset="55%" stop-color="#2563eb"/>
-        <stop offset="100%" stop-color="#1e3a8a"/>
-      </linearGradient>
-      <linearGradient id="ft-pant-fg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#475569"/>
-        <stop offset="50%" stop-color="#334155"/>
-        <stop offset="100%" stop-color="#1e293b"/>
-      </linearGradient>
-      <linearGradient id="ft-pant-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#263349"/>
-        <stop offset="100%" stop-color="#121c2d"/>
-      </linearGradient>
-      <linearGradient id="ft-sock" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#94a3b8"/>
-        <stop offset="100%" stop-color="#475569"/>
-      </linearGradient>
-      <linearGradient id="ft-sock-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#475569"/>
-        <stop offset="100%" stop-color="#334155"/>
-      </linearGradient>
-      <radialGradient id="ft-roller-cap" cx="38%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="#99f6e4"/>
-        <stop offset="45%" stop-color="#14b8a6"/>
-        <stop offset="100%" stop-color="#0f766e"/>
-      </radialGradient>
-      <linearGradient id="ft-roller-cyl" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0f766e"/>
-        <stop offset="30%" stop-color="#5eead4"/>
-        <stop offset="68%" stop-color="#14b8a6"/>
-        <stop offset="100%" stop-color="#0b4f4a"/>
-      </linearGradient>
-      <radialGradient id="ft-hair" cx="40%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#334155"/>
-        <stop offset="100%" stop-color="#0f172a"/>
-      </radialGradient>
-      <radialGradient id="ft-glow-red" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fda4af" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#f43f5e" stop-opacity="0.58"/>
-        <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="ft-glow-amber" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.58"/>
-        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="ft-glow-emerald" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.9"/>
-        <stop offset="50%" stop-color="#10b981" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-      </radialGradient>
-      <filter id="ft-blur-soft" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="5.5"/>
-      </filter>
-    </defs>
-  </svg>
 
   <!-- ===================================================================== -->
   <!-- PASEK GÓRNY: LOGO, POSTĘP DNIA, SERIA, WAKE LOCK, LEKTOR              -->
@@ -332,7 +179,7 @@
         </details>
       </div>
 
-      <!-- PANEL WIZUALIZACJI ANATOMICZNEJ SVG / WŁASNE WIDEO -->
+      <!-- PANEL WIZUALIZACJI 3D / WŁASNE WIDEO -->
       <div class="relative w-full rounded-2xl border border-slate-800 bg-[#080f1d] overflow-hidden shadow-lg">
         <!-- Plakietka strony w lewym górnym rogu -->
         <div class="absolute top-2 left-2 z-10 pointer-events-none">
@@ -343,10 +190,6 @@
 
         <!-- Przyciski sterowania w prawym górnym rogu -->
         <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
-          <button id="btn-viz-pause" type="button" title="Pauza / Wznów animację"
-            class="px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95 transition">
-            ⏸
-          </button>
           <button id="btn-viz-zoom" type="button" title="Powiększ ilustrację"
             class="px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 active:scale-95 transition">
             ⛶ Powiększ
@@ -362,9 +205,9 @@
           <input id="viz-video-input" type="file" accept="video/*,.mov,.mp4,.webm" class="hidden" />
         </div>
 
-        <!-- Główna scena SVG (odbijana lustrzanie dla LEWA bez odbijania etykiet) -->
+        <!-- Główna ilustracja 3D (odbijana lustrzanie dla LEWA bez odbijania etykiet) -->
         <div id="viz-stage">
-          <div id="viz-svg-inner" class="w-full h-full transition-transform duration-200"></div>
+          <img id="viz-img" alt="Ilustracja ćwiczenia" class="w-full h-full object-contain transition-transform duration-200" />
         </div>
 
         <!-- Etykieta zakresu ruchu (nigdy nieodbita) -->
@@ -375,7 +218,7 @@
         </div>
 
         <!-- Opcjonalny odtwarzacz lokalnego wideo -->
-        <video id="viz-custom-video" class="hidden w-full h-[170px] sm:h-[235px] object-contain bg-slate-950" controls loop muted playsinline></video>
+        <video id="viz-custom-video" class="hidden w-full h-[180px] sm:h-[250px] object-contain bg-slate-950" controls loop muted playsinline></video>
       </div>
 
       <!-- BANER PRZERWY PRZY AUTOMATYCZNEJ ZMIANIE ĆWICZENIA -->
@@ -846,10 +689,6 @@
           <h3 id="viz-zoom-title" class="text-sm sm:text-base font-extrabold text-white truncate">Podgląd ćwiczenia</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-viz-zoom-pause" type="button"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
-            ⏸ Pauza
-          </button>
           <button id="btn-viz-zoom-close" type="button"
             class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 transition">
             ✕ Zamknij
@@ -858,7 +697,7 @@
       </div>
       <div class="relative w-full bg-[#080f1d]">
         <div id="viz-zoom-stage">
-          <div id="viz-zoom-svg-inner" class="w-full h-full transition-transform duration-200"></div>
+          <img id="viz-zoom-img" alt="Powiększona ilustracja ćwiczenia" class="w-full h-full object-contain transition-transform duration-200" />
         </div>
         <div class="pointer-events-none absolute bottom-2 inset-x-0 flex justify-center px-3">
           <span id="viz-zoom-caption" class="px-3 py-1 rounded-full bg-deepbg/90 border border-sky-400/50 text-xs font-extrabold text-sky-300 shadow"></span>
@@ -871,7 +710,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIKA APLIKACJI + SILNIK ANIMACJI HTML5 CANVAS 2D                    -->
+  <!-- LOGIKA APLIKACJI + ILUSTRACJE 3D WEBP                                -->
   <!-- ===================================================================== -->
   <script>
     'use strict';
@@ -885,6 +724,7 @@
       {
         id: 1,
         name: '1. Podudzie (przód-bok przy piszczeli) – Prawa',
+        spokenName: 'Podudzie przy piszczeli, prawa noga',
         viz: 'calf',
         side: 'PRAWA',
         mode: 'roll',
@@ -894,6 +734,7 @@
       {
         id: 2,
         name: '2. Podudzie (przód-bok przy piszczeli) – Lewa',
+        spokenName: 'Podudzie przy piszczeli, lewa noga',
         viz: 'calf',
         side: 'LEWA',
         mode: 'roll',
@@ -903,6 +744,7 @@
       {
         id: 3,
         name: '3. Przód ud (przed kolanem, obustronnie)',
+        spokenName: 'Przód ud przed kolanem, obie nogi',
         viz: 'quads',
         side: 'OBUSTRONNIE',
         mode: 'roll',
@@ -912,6 +754,7 @@
       {
         id: 4,
         name: '4. Jedno udo (przed kolanem) – Prawa',
+        spokenName: 'Jedno udo przed kolanem, prawa noga',
         viz: 'single_quad',
         side: 'PRAWA',
         mode: 'roll',
@@ -921,6 +764,7 @@
       {
         id: 5,
         name: '5. Jedno udo (przed kolanem) – Lewa',
+        spokenName: 'Jedno udo przed kolanem, lewa noga',
         viz: 'single_quad',
         side: 'LEWA',
         mode: 'roll',
@@ -930,6 +774,7 @@
       {
         id: 6,
         name: '6. Pośladek – Prawy',
+        spokenName: 'Pośladek prawy',
         viz: 'glute',
         side: 'PRAWY',
         mode: 'roll',
@@ -939,6 +784,7 @@
       {
         id: 7,
         name: '7. Pośladek – Lewy',
+        spokenName: 'Pośladek lewy',
         viz: 'glute',
         side: 'LEWY',
         mode: 'roll',
@@ -948,6 +794,7 @@
       {
         id: 8,
         name: '8. Boczna strona miednicy (góra biodra) – Prawa',
+        spokenName: 'Boczna strona biodra, prawa strona',
         viz: 'side_hip',
         side: 'PRAWA',
         mode: 'roll',
@@ -957,6 +804,7 @@
       {
         id: 9,
         name: '9. Boczna strona miednicy (góra biodra) – Lewa',
+        spokenName: 'Boczna strona biodra, lewa strona',
         viz: 'side_hip',
         side: 'LEWA',
         mode: 'roll',
@@ -966,6 +814,7 @@
       {
         id: 10,
         name: '10. Boczna strona uda – Prawa',
+        spokenName: 'Boczna strona uda, prawa noga',
         viz: 'it_band',
         side: 'PRAWA',
         mode: 'roll',
@@ -975,6 +824,7 @@
       {
         id: 11,
         name: '11. Boczna strona uda – Lewa',
+        spokenName: 'Boczna strona uda, lewa noga',
         viz: 'it_band',
         side: 'LEWA',
         mode: 'roll',
@@ -984,6 +834,7 @@
       {
         id: 12,
         name: '12. Przywodziciele (wewnętrzna strona uda) – Prawa',
+        spokenName: 'Przywodziciele, prawa noga',
         viz: 'adductors',
         side: 'PRAWA',
         mode: 'roll',
@@ -993,6 +844,7 @@
       {
         id: 13,
         name: '13. Przywodziciele (wewnętrzna strona uda) – Lewa',
+        spokenName: 'Przywodziciele, lewa noga',
         viz: 'adductors',
         side: 'LEWA',
         mode: 'roll',
@@ -1002,6 +854,7 @@
       {
         id: 14,
         name: '14. Rotacja wewnętrzna biodra 90/90 – Prawa',
+        spokenName: 'Rotacja biodra 90 na 90, prawa strona',
         viz: 'hip9090',
         side: 'PRAWA',
         mode: 'hold',
@@ -1011,6 +864,7 @@
       {
         id: 15,
         name: '15. Rotacja wewnętrzna biodra 90/90 – Lewa',
+        spokenName: 'Rotacja biodra 90 na 90, lewa strona',
         viz: 'hip9090',
         side: 'LEWA',
         mode: 'hold',
@@ -1039,8 +893,7 @@
       wakeLock: null,
       wakeLockWanted: false,
 
-      // Wizualizacja SVG / Wideo
-      vizPaused: false,
+      // Wizualizacja 3D / Wideo
       zoomOpen: false,
       customVideos: {},
 
@@ -1416,28 +1269,40 @@
         .trim();
     }
 
+    let speakDelayTimer = null;
     function speak(text) {
       if (!state.audioEnabled || !('speechSynthesis' in window)) return;
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(normalizePolishSpeech(text));
-        const voice = getPreferredPolishVoice();
-        if (voice) {
-          u.voice = voice;
-          u.lang = voice.lang;
-        } else {
-          u.lang = 'pl-PL';
+        if (speakDelayTimer) {
+          clearTimeout(speakDelayTimer);
+          speakDelayTimer = null;
         }
-        u.rate = 0.95;
-        u.pitch = 1.0;
-        u.volume = 0.9;
-        window.speechSynthesis.speak(u);
+        window.speechSynthesis.cancel();
+        const normalized = normalizePolishSpeech(text);
+        speakDelayTimer = setTimeout(() => {
+          speakDelayTimer = null;
+          if (!state.audioEnabled) return;
+          try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            const u = new SpeechSynthesisUtterance(normalized);
+            const voice = getPreferredPolishVoice();
+            if (voice) {
+              u.voice = voice;
+              u.lang = voice.lang;
+            } else {
+              u.lang = 'pl-PL';
+            }
+            u.rate = 0.95;
+            u.pitch = 1.0;
+            u.volume = 0.95;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }, 60);
       } catch (e) {}
     }
 
     /* ===================================================================== */
-    /* SILNIK ANATOMICZNYCH ILUSTRACJI WEKTOROWYCH SVG (640 × 320)           */
-    /* Odwzorowane z analizowanych nagrań wideo (IMG_1579 – IMG_1601)        */
+    /* ILUSTRACJE 3D WEBP (ODWZOROWANE Z NAGRAŃ IMG_1579 – IMG_1601)         */
     /* ===================================================================== */
     function isLeftSide(side) {
       return side === 'LEWA' || side === 'LEWY';
@@ -1458,11 +1323,11 @@
         case 'single_quad':
           return { text: 'Mały zakres • tuż przed kolanem', cls: 'border-amber-400/55 text-amber-300' };
         case 'glute':
-          return { text: 'Napięte punkty pośladka', cls: 'border-rose-400/50 text-rose-300' };
+          return { text: 'Umiarkowany nacisk na pośladek', cls: 'border-rose-400/50 text-rose-300' };
         case 'side_hip':
           return { text: 'Krótki ruch punktowy ~10 cm', cls: 'border-amber-400/55 text-amber-300' };
         case 'it_band':
-          return { text: 'Długi ruch: od biodra do kolana', cls: 'border-sky-400/50 text-sky-300' };
+          return { text: 'Płynny ruch: od biodra nad kolano', cls: 'border-sky-400/50 text-sky-300' };
         case 'adductors':
           return { text: 'Proste kolano • bez ucisku pachwiny', cls: 'border-rose-400/50 text-rose-300' };
         default:
@@ -1470,338 +1335,26 @@
       }
     }
 
-    function svgBackdrop(wideFloor = false) {
-      const mat = wideFloor
-        ? `<polygon points="28,26 612,26 628,278 12,278" fill="url(#ft-mat)" stroke="#334155" stroke-width="1.2" opacity="0.92"/>
-           <line x1="28" y1="26" x2="612" y2="26" stroke="#475569" stroke-width="1.2" opacity="0.7"/>`
-        : `<polygon points="44,250 596,250 622,274 18,274" fill="url(#ft-mat)" stroke="#334155" stroke-width="1.2"/>
-           <line x1="44" y1="250" x2="596" y2="250" stroke="#475569" stroke-width="1.4" opacity="0.65"/>`;
-      return `
-        <rect width="640" height="320" fill="url(#ft-bg)"/>
-        <ellipse cx="320" cy="175" rx="270" ry="130" fill="url(#ft-spot)"/>
-        ${mat}`;
+    function getExerciseImageUrl(vizType) {
+      return `assets/ex_${vizType}.webp`;
     }
 
-    function svgRoller(cx, cy, r = 21, spinClass = '') {
-      let ticks = '';
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI * 2) / 10;
-        const bx = (Math.cos(a) * (r + 1.0)).toFixed(1);
-        const by = (Math.sin(a) * (r + 1.0)).toFixed(1);
-        ticks += `<circle cx="${bx}" cy="${by}" r="2.2" fill="#99f6e4" opacity="0.9"/>`;
-      }
-      const holeR = (r * 0.42).toFixed(1);
-      return `
-        <ellipse cx="${cx}" cy="${cy + r + 3}" rx="${r + 18}" ry="5.5" fill="url(#ft-shadow)"/>
-        <g transform="translate(${cx},${cy})">
-          <g class="${spinClass}">
-            <circle cx="0" cy="0" r="${r}" fill="url(#ft-roller-cap)" stroke="#5eead4" stroke-width="1.3"/>
-            ${ticks}
-            <circle cx="0" cy="0" r="${(r * 0.72).toFixed(1)}" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="4 4"/>
-            <circle cx="0" cy="0" r="${holeR}" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.4"/>
-            <path d="M ${-holeR * 0.7} 0 L ${holeR * 0.7} 0" stroke="#115e59" stroke-width="1.1"/>
-          </g>
-          <path d="M ${-r * 0.65} ${-r * 0.45} A ${r * 0.78} ${r * 0.78} 0 0 1 ${r * 0.45} ${-r * 0.62}" fill="none" stroke="#ccfbf1" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
-        </g>`;
+    function getExerciseImageFallbackUrl(vizType) {
+      return `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
     }
 
-    function svgArrow(x1, y1, x2, y2, color = '#38bdf8') {
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const hl = 8.5;
-      const hx1 = (x2 - hl * Math.cos(ang - 0.52)).toFixed(1);
-      const hy1 = (y2 - hl * Math.sin(ang - 0.52)).toFixed(1);
-      const hx2 = (x2 - hl * Math.cos(ang + 0.52)).toFixed(1);
-      const hy2 = (y2 - hl * Math.sin(ang + 0.52)).toFixed(1);
-      const sx1 = (x1 + hl * Math.cos(ang - 0.52)).toFixed(1);
-      const sy1 = (y1 + hl * Math.sin(ang - 0.52)).toFixed(1);
-      const sx2 = (x1 + hl * Math.cos(ang + 0.52)).toFixed(1);
-      const sy2 = (y1 + hl * Math.sin(ang + 0.52)).toFixed(1);
-      return `
-        <g stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.95">
-          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-          <polyline points="${hx1},${hy1} ${x2},${y2} ${hx2},${hy2}"/>
-          <polyline points="${sx1},${sy1} ${x1},${y1} ${sx2},${sy2}"/>
-        </g>`;
-    }
-
-    function svgSingleArrow(x1, y1, x2, y2, color = '#f59e0b') {
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const hl = 8.5;
-      const hx1 = (x2 - hl * Math.cos(ang - 0.52)).toFixed(1);
-      const hy1 = (y2 - hl * Math.sin(ang - 0.52)).toFixed(1);
-      const hx2 = (x2 - hl * Math.cos(ang + 0.52)).toFixed(1);
-      const hy2 = (y2 - hl * Math.sin(ang + 0.52)).toFixed(1);
-      return `
-        <g stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-          <polyline points="${hx1},${hy1} ${x2},${y2} ${hx2},${hy2}"/>
-        </g>`;
-    }
-
-    function svgHead(cx, cy, tiltDeg = 0, hairPath = null) {
-      const hair = hairPath || `<path d="M -18,-6 C -19,-22 10,-26 19,-11 C 21,-6 19,-2 16,0 C 12,-9 0,-11 -8,-6 C -12,-3 -16,-2 -18,-6 Z" fill="url(#ft-hair)"/>`;
-      return `
-        <g transform="translate(${cx},${cy}) rotate(${tiltDeg})">
-          <ellipse cx="0" cy="0" rx="18" ry="20" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.9"/>
-          <ellipse cx="-14" cy="2" rx="4" ry="5.5" fill="#d9a17b"/>
-          ${hair}
-          <path d="M 10,8 Q 14,12 10,16" fill="none" stroke="#a66c49" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
-        </g>`;
-    }
-
-    function getExerciseSvg(vizType) {
-      let body = '';
-      if (vizType === 'calf') {
-        // IMG_1579: Klęk podparty, wałek poprzecznie pod przednio-boczną częścią podudzia
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(286, 240, 21, 'anim-roller-med')}
-          <g class="anim-roll-med">
-            <ellipse cx="320" cy="260" rx="170" ry="7" fill="url(#ft-shadow)" opacity="0.55"/>
-            <!-- Noga podporowa (tło) -->
-            <path d="M 206,136 C 210,168 214,202 224,238 L 200,248 L 136,246 C 128,246 124,254 130,260 L 186,260 L 236,258 C 248,258 250,244 246,232 C 238,200 236,168 232,136 Z" fill="url(#ft-pant-bg)"/>
-            <path d="M 136,246 C 124,246 120,255 126,260 L 154,260 L 154,246 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Ręka tylna -->
-            <path d="M 388,128 C 396,166 404,208 410,246 L 434,254 L 404,254 L 386,246 C 382,208 374,166 368,128 Z" fill="url(#ft-skin-bg)"/>
-            <!-- Rękaw tylny -->
-            <path d="M 366,118 C 380,114 398,122 400,140 L 380,152 L 360,136 Z" fill="#1e3a8a"/>
-            <!-- Tułów -->
-            <path d="M 196,120 C 210,92 276,82 346,84 C 384,86 410,104 414,126 C 414,142 396,154 366,154 C 314,154 256,150 220,150 C 198,150 190,136 196,120 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <!-- Biodro / spodenki -->
-            <path d="M 192,126 C 186,108 212,96 244,102 C 254,106 258,126 248,148 C 232,162 204,160 192,144 Z" fill="url(#ft-pant-fg)"/>
-            <!-- Szyja i głowa skierowana w dół -->
-            <path d="M 402,118 L 434,128 L 426,144 L 396,134 Z" fill="url(#ft-skin)"/>
-            ${svgHead(446, 136, 48)}
-            <!-- Ręka przednia (podpór prosty, dłoń płasko) -->
-            <path d="M 392,136 L 414,196 L 424,250 C 424,254 446,256 448,260 L 412,260 C 406,258 404,252 402,246 L 392,198 L 368,142 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 362,116 C 378,108 404,116 408,136 L 396,152 L 366,146 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Noga pracująca (PRAWA): udo w dół, podudzie poziomo na wałku -->
-            <path d="M 218,126 C 258,138 308,162 346,192 C 358,202 356,220 340,224 L 222,226 C 206,226 198,214 202,202 L 298,198 L 210,164 C 194,156 194,124 218,126 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <!-- Skarpeta i stopa za wałkiem -->
-            <path d="M 206,204 L 166,208 C 154,210 152,228 164,234 L 182,238 L 194,226 L 208,224 Z" fill="url(#ft-sock)"/>
-            <!-- Podświetlenie mięśnia przy piszczeli -->
-            <ellipse cx="282" cy="215" rx="46" ry="12" fill="url(#ft-glow-red)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <path d="M 232,213 Q 282,209 332,213" fill="none" stroke="#fda4af" stroke-width="5.5" stroke-linecap="round" class="anim-muscle-pulse" opacity="0.82"/>
-          </g>
-          ${svgArrow(220, 290, 352, 290, '#38bdf8')}`;
-      } else if (vizType === 'quads') {
-        // IMG_1582 + korekta: podpór przodem, wałek TUŻ PRZED KOLANEM, mały zakres ruchu
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(226, 240, 21, 'anim-roller-short')}
-          <g class="anim-roll-short">
-            <ellipse cx="320" cy="260" rx="205" ry="6.5" fill="url(#ft-shadow)" opacity="0.48"/>
-            <!-- Druga noga (tło, lekko powyżej) -->
-            <path d="M 326,166 L 210,186 C 188,188 158,182 106,168 L 96,184 C 148,200 184,206 212,204 L 328,190 Z" fill="url(#ft-pant-bg)"/>
-            <path d="M 106,168 L 80,152 C 74,150 68,158 72,166 L 96,186 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Ręka tylna na przedramieniu -->
-            <path d="M 432,168 L 418,240 L 494,248 C 498,250 498,256 490,256 L 408,252 C 402,250 400,244 402,236 L 416,168 Z" fill="url(#ft-skin-bg)"/>
-            <!-- Tułów w podporze przodem -->
-            <path d="M 310,158 C 338,144 396,138 438,146 C 454,150 462,166 456,182 C 446,196 410,200 356,196 L 310,192 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <!-- Biodro / spodenki -->
-            <path d="M 296,158 C 316,152 346,154 352,172 L 346,198 L 298,198 Z" fill="url(#ft-pant-fg)"/>
-            <!-- Szyja i głowa -->
-            <path d="M 448,156 L 480,164 L 474,178 L 444,172 Z" fill="url(#ft-skin)"/>
-            ${svgHead(496, 170, 56)}
-            <!-- Ręka przednia (podpór na przedramieniu, dłoń płasko) -->
-            <path d="M 426,168 L 412,244 C 412,252 418,258 428,258 L 516,260 C 524,260 524,250 512,248 L 434,244 L 444,174 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 412,148 C 428,144 448,150 448,168 L 442,184 L 416,180 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Noga przednia: cała prosta, wałek TUŻ PRZED KOLANEM -->
-            <path d="M 332,166 C 296,174 252,184 214,192 C 194,196 176,192 108,176 L 100,196 C 166,216 196,222 224,220 C 266,216 306,208 338,200 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <!-- Skarpeta uniesiona nad matą -->
-            <path d="M 108,176 L 78,162 C 70,158 64,168 70,176 L 94,198 L 102,196 Z" fill="url(#ft-sock)"/>
-            <!-- Podświetlenie TYLKO przed kolanem -->
-            <ellipse cx="228" cy="212" rx="28" ry="11" fill="url(#ft-glow-amber)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <path d="M 204,213 L 250,208" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round" class="anim-muscle-pulse" opacity="0.88"/>
-          </g>
-          ${svgArrow(190, 290, 264, 290, '#f59e0b')}`;
-      } else if (vizType === 'single_quad') {
-        // IMG_1584 + korekta: jedna noga na wałku TUŻ PRZED KOLANEM, druga odwiedziona w bok
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(222, 240, 21, 'anim-roller-short')}
-          <g class="anim-roll-short">
-            <ellipse cx="320" cy="260" rx="200" ry="7" fill="url(#ft-shadow)" opacity="0.5"/>
-            <!-- Druga noga (LEWA) UGIĘTA I ODWIEDZIONA W BOK dla stabilizacji (na macie) -->
-            <path d="M 332,164 C 330,192 316,222 296,246 L 236,248 C 228,248 228,260 238,260 L 308,260 C 322,260 336,246 348,224 L 366,184 Z" fill="url(#ft-pant-bg)" stroke="#475569" stroke-width="0.9" stroke-opacity="0.5"/>
-            <path d="M 238,248 L 214,244 C 206,244 206,258 214,260 L 238,260 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Tułów lekko skręcony 3/4 -->
-            <path d="M 308,154 C 340,140 398,136 438,144 C 454,148 462,164 454,180 C 444,196 404,200 352,196 L 306,190 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <path d="M 294,154 C 318,148 348,152 356,172 L 348,198 L 296,196 Z" fill="url(#ft-pant-fg)"/>
-            <path d="M 448,154 L 478,162 L 472,176 L 444,170 Z" fill="url(#ft-skin)"/>
-            ${svgHead(494, 168, 52)}
-            <!-- Ręka tylna -->
-            <path d="M 434,166 L 420,238 L 490,246 L 486,254 L 408,248 L 420,166 Z" fill="url(#ft-skin-bg)"/>
-            <!-- Ręka przednia na przedramieniu -->
-            <path d="M 424,166 L 410,244 C 410,252 416,258 426,258 L 512,260 C 520,260 520,250 508,248 L 432,244 L 442,172 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 410,146 C 426,142 446,148 446,166 L 440,182 L 414,178 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Noga pracująca (PRAWA): prosta, wałek TUŻ PRZED KOLANEM -->
-            <path d="M 326,166 C 292,174 248,184 210,192 C 190,196 172,192 106,178 L 98,198 C 164,216 192,222 220,220 C 262,216 302,208 332,200 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <path d="M 106,178 L 76,164 C 68,160 62,170 68,178 L 92,199 L 100,198 Z" fill="url(#ft-sock)"/>
-            <!-- Mała strefa tuż przed kolanem -->
-            <ellipse cx="224" cy="212" rx="28" ry="11" fill="url(#ft-glow-amber)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <path d="M 200,213 L 246,208" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round" class="anim-muscle-pulse" opacity="0.88"/>
-          </g>
-          ${svgArrow(186, 290, 260, 290, '#f59e0b')}`;
-      } else if (vizType === 'glute') {
-        // IMG_1588: Półleżenie bokiem/tyłem na wałku pod pośladkiem, podpór na łokciu, kolana złączone
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(276, 240, 22, 'anim-roller-med')}
-          <g class="anim-roll-med">
-            <ellipse cx="305" cy="260" rx="165" ry="7" fill="url(#ft-shadow)" opacity="0.5"/>
-            <!-- Noga tylna (złączona przy kolanie) -->
-            <path d="M 290,192 C 324,160 364,132 386,136 C 402,140 412,188 422,248 L 402,250 C 394,200 386,168 376,160 L 308,214 Z" fill="url(#ft-pant-bg)"/>
-            <path d="M 402,248 L 434,248 C 442,248 442,258 432,260 L 398,260 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Ręka podporowa (na przedramieniu / łokciu za plecami) -->
-            <path d="M 212,138 L 160,236 C 156,244 162,252 172,252 L 222,256 C 228,256 228,246 220,244 L 182,240 L 226,154 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <!-- Tułów półleżący -->
-            <path d="M 196,128 C 212,102 250,114 276,154 C 292,178 298,200 282,216 C 264,228 242,214 222,190 C 204,168 188,144 196,128 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <!-- Szyja i głowa -->
-            <path d="M 204,122 L 194,104 L 210,100 L 218,120 Z" fill="url(#ft-skin)"/>
-            ${svgHead(198, 86, -10)}
-            <!-- Pośladek / miednica na wałku -->
-            <path d="M 244,186 C 254,172 288,168 308,186 C 318,202 308,224 280,224 C 254,224 236,204 244,186 Z" fill="url(#ft-pant-fg)"/>
-            <!-- Noga przednia (PRAWY bok na wałku, kolana blisko siebie) -->
-            <path d="M 284,196 C 314,170 348,148 368,150 C 384,152 396,196 404,248 L 382,250 C 374,208 366,180 356,174 L 296,222 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <path d="M 382,248 L 416,248 C 424,248 424,260 412,260 L 378,260 Z" fill="url(#ft-sock)"/>
-            <!-- Wolna ręka na kolanie -->
-            <path d="M 248,136 C 282,144 316,154 352,158 L 348,168 C 310,164 278,156 244,148 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 232,126 C 244,122 258,128 260,144 L 246,156 L 228,146 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Strefa napięcia na pośladku -->
-            <ellipse cx="276" cy="212" rx="28" ry="14" fill="url(#ft-glow-red)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <ellipse cx="276" cy="214" rx="14" ry="7" fill="#fda4af" class="anim-muscle-pulse" opacity="0.78"/>
-          </g>
-          ${svgArrow(208, 290, 344, 290, '#38bdf8')}`;
-      } else if (vizType === 'side_hip') {
-        // IMG_1591: Bokiem, wałek wysoko na bocznej stronie biodra, krótki ruch ~10 cm
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(286, 240, 21, 'anim-roller-short')}
-          <g class="anim-roll-short">
-            <ellipse cx="330" cy="260" rx="205" ry="6.5" fill="url(#ft-shadow)" opacity="0.48"/>
-            <!-- Ręka dolna (podpór na przedramieniu) -->
-            <path d="M 184,160 L 136,242 C 132,250 138,256 148,256 L 204,258 C 212,258 212,248 202,246 L 160,242 L 198,170 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <!-- Tułów bokiem -->
-            <path d="M 176,144 C 192,126 238,136 278,162 C 296,174 306,192 296,214 C 282,226 246,214 206,194 C 180,180 166,158 176,144 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <!-- Szyja i głowa -->
-            <path d="M 178,138 L 166,120 L 182,116 L 194,136 Z" fill="url(#ft-skin)"/>
-            ${svgHead(164, 102, -16)}
-            <!-- Dolna noga PROSTA (pracująca) -->
-            <path d="M 272,186 C 322,196 376,210 426,222 L 520,232 L 516,250 L 420,244 C 366,236 312,226 266,216 C 254,212 256,184 272,186 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <path d="M 520,232 L 546,218 C 554,216 558,224 552,232 L 530,250 L 516,250 Z" fill="url(#ft-sock)"/>
-            <!-- Górna noga ugięta z przodu (stopa na macie dla stabilizacji) -->
-            <path d="M 276,178 C 314,148 348,128 366,132 C 384,136 392,186 398,244 L 376,246 C 370,198 364,164 354,158 L 298,200 Z" fill="url(#ft-pant-bg)" stroke="#64748b" stroke-width="0.8" stroke-opacity="0.4"/>
-            <path d="M 376,244 L 410,244 C 418,244 418,256 406,258 L 372,258 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Górna ręka na biodrze -->
-            <path d="M 206,144 C 234,148 262,158 282,172 L 274,182 C 252,170 226,162 200,156 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 192,134 C 204,130 218,136 220,152 L 204,162 L 188,150 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Krótka strefa na górze biodra -->
-            <ellipse cx="286" cy="212" rx="24" ry="11" fill="url(#ft-glow-amber)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <ellipse cx="286" cy="214" rx="11" ry="5.5" fill="#fde68a" class="anim-muscle-pulse" opacity="0.88"/>
-          </g>
-          ${svgArrow(250, 290, 324, 290, '#f59e0b')}`;
-      } else if (vizType === 'it_band') {
-        // IMG_1592: Bokiem, wałek pod bokiem uda, płynny ruch między biodrem a okolicą nad kolanem
-        body = `
-          ${svgBackdrop(false)}
-          ${svgRoller(364, 240, 21, 'anim-roller-long')}
-          <g class="anim-roll-long">
-            <ellipse cx="332" cy="260" rx="210" ry="6.5" fill="url(#ft-shadow)" opacity="0.48"/>
-            <!-- Ręka dolna na przedramieniu -->
-            <path d="M 176,144 L 128,236 C 124,244 130,254 140,254 L 198,256 C 206,256 206,246 196,244 L 154,240 L 192,154 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <!-- Tułów nieco wyżej (ciężar spoczywa na boku uda na wałku) -->
-            <path d="M 168,128 C 184,110 232,120 272,144 C 292,156 300,174 290,194 C 276,206 240,194 200,174 C 174,162 160,142 168,128 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <path d="M 170,122 L 158,104 L 174,100 L 186,120 Z" fill="url(#ft-skin)"/>
-            ${svgHead(156, 86, -16)}
-            <!-- Dolna noga PROSTA (spód uda dotyka stycznie góry wałka y≈219) -->
-            <path d="M 268,166 C 320,178 378,192 428,204 L 526,216 L 522,234 L 424,226 C 368,218 310,206 262,196 C 250,192 252,164 268,166 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.45"/>
-            <path d="M 526,216 L 552,202 C 560,200 564,208 558,216 L 536,234 L 522,234 Z" fill="url(#ft-sock)"/>
-            <!-- Górna noga ugięta z przodu (stopa na macie) -->
-            <path d="M 272,158 C 308,128 340,108 358,112 C 376,116 384,178 390,242 L 368,244 C 362,192 356,148 346,142 L 292,182 Z" fill="url(#ft-pant-bg)" stroke="#64748b" stroke-width="0.8" stroke-opacity="0.4"/>
-            <path d="M 368,242 L 402,242 C 410,242 410,254 398,256 L 364,256 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Ręka górna na biodrze -->
-            <path d="M 198,128 C 228,132 256,142 276,154 L 268,164 C 246,152 220,144 192,138 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 184,118 C 196,114 210,120 212,136 L 196,146 L 180,134 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Strefa po boku uda (z dala od stawu kolanowego i kości biodrowej) -->
-            <ellipse cx="358" cy="202" rx="56" ry="11" transform="rotate(9 358 202)" fill="url(#ft-glow-red)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <path d="M 304,193 Q 358,203 410,211" fill="none" stroke="#fda4af" stroke-width="5.2" stroke-linecap="round" class="anim-muscle-pulse" opacity="0.82"/>
-          </g>
-          ${svgArrow(274, 290, 446, 290, '#38bdf8')}`;
-      } else if (vizType === 'adductors') {
-        // IMG_1595: Perspektywa 3/4, stonowana ciemna mata, strefa tylko na dolnych/środkowych 2/3 uda (BEZ pachwiny!)
-        body = `
-          <rect width="640" height="320" fill="url(#ft-bg)"/>
-          <ellipse cx="320" cy="170" rx="280" ry="135" fill="url(#ft-spot)"/>
-          <rect x="64" y="34" width="512" height="236" rx="18" fill="url(#ft-mat)" opacity="0.56" stroke="#283548" stroke-width="1.2"/>
-          <!-- Wałek cylindryczny pod dolno-środkową częścią wewnętrznego uda -->
-          <g transform="translate(262,202) rotate(-28)">
-            <ellipse cx="0" cy="5" rx="50" ry="18" fill="url(#ft-shadow)" opacity="0.65"/>
-            <rect x="-44" y="-16" width="88" height="32" rx="13" fill="url(#ft-roller-cyl)" stroke="#5eead4" stroke-width="1.2"/>
-            <ellipse cx="42" cy="0" rx="8.5" ry="15" fill="url(#ft-roller-cap)" stroke="#99f6e4" stroke-width="1.2"/>
-            <ellipse cx="42" cy="0" rx="3.8" ry="7" fill="#042f2e"/>
-            <path d="M -28,-9 L 26,-9" stroke="#ccfbf1" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
-          </g>
-          <g class="anim-roll-diag">
-            <!-- Ręce / przedramiona w podporze -->
-            <path d="M 168,112 L 200,140 C 208,146 220,138 214,130 L 186,98 Z" fill="url(#ft-skin)"/>
-            <path d="M 196,100 L 230,130 L 222,140 L 188,110 Z" fill="url(#ft-skin-bg)"/>
-            <!-- Tułów widziany 3/4 z góry/tyłu -->
-            <path d="M 182,72 C 204,50 254,52 286,74 C 306,92 308,126 290,144 C 266,156 226,144 202,124 C 182,108 172,86 182,72 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            ${svgHead(166, 62, -24)}
-            <!-- Druga noga (tylna) prosta odwiedziona w prawo -->
-            <path d="M 292,100 C 354,114 434,130 532,142 L 526,170 C 430,160 350,148 288,136 Z" fill="url(#ft-pant-bg)" stroke="#475569" stroke-width="0.9" stroke-opacity="0.45"/>
-            <path d="M 532,142 L 568,148 C 576,150 576,166 564,170 L 526,170 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Noga pracująca (przednia): rozkrok z PROSTYM kolanem na wałku -->
-            <path d="M 294,100 C 266,104 248,122 250,146 L 208,244 C 204,254 222,262 232,252 L 290,174 C 312,146 318,114 294,100 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="1" stroke-opacity="0.5"/>
-            <path d="M 208,244 L 196,266 C 194,272 214,274 220,266 L 234,252 Z" fill="url(#ft-sock)"/>
-            <!-- Strefa TYLKO na dolno-środkowych 2/3 uda (wyraźnie z dala od pachwiny!) -->
-            <ellipse cx="248" cy="208" rx="14" ry="29" transform="rotate(31 248 208)" fill="url(#ft-glow-red)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <path d="M 262,184 L 232,232" stroke="#fda4af" stroke-width="5.2" stroke-linecap="round" class="anim-muscle-pulse" opacity="0.86"/>
-          </g>
-          ${svgArrow(268, 250, 314, 192, '#38bdf8')}`;
-      } else {
-        // IMG_1600: Pozycja 90/90 bez wałka — wyśrodkowana sylwetka, wyraźna głębia przedniej nogi
-        body = `
-          ${svgBackdrop(false)}
-          <g transform="translate(8,0)">
-            <ellipse cx="316" cy="258" rx="212" ry="8" fill="url(#ft-shadow)" opacity="0.55"/>
-            <!-- Przednia noga w 90° leżąca płasko na macie (ciemniejszy ton dla wyraźnej głębi) -->
-            <path d="M 272,190 C 310,206 340,222 354,238 C 362,248 352,260 336,260 L 266,258 C 256,258 256,244 266,242 L 314,242 L 256,210 Z" fill="#182334" stroke="#334155" stroke-width="1"/>
-            <path d="M 266,242 L 238,244 C 230,244 230,256 240,258 L 268,258 Z" fill="url(#ft-sock-bg)"/>
-            <!-- Łokieć / przedramię podporowe po stronie przedniej nogi -->
-            <path d="M 180,148 L 146,238 C 142,246 148,254 160,254 L 210,256 C 218,256 218,246 208,244 L 170,240 L 198,158 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <!-- Tułów pochylony w lewo -->
-            <path d="M 178,128 C 194,104 234,114 268,148 C 288,168 294,192 278,208 C 258,218 228,202 200,178 C 180,160 168,142 178,128 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.35"/>
-            <path d="M 182,120 L 170,104 L 186,98 L 198,116 Z" fill="url(#ft-skin)"/>
-            ${svgHead(162, 86, -18)}
-            <!-- Ręka blokująca miednicę -->
-            <path d="M 206,128 C 236,134 260,148 278,166 L 268,176 C 248,158 226,148 200,142 Z" fill="url(#ft-skin)" stroke="#b87e5a" stroke-width="0.7"/>
-            <path d="M 192,118 C 204,114 218,120 220,136 L 204,146 L 188,136 Z" fill="url(#ft-shirt)" stroke="#60a5fa" stroke-width="0.7" stroke-opacity="0.3"/>
-            <!-- Udo nogi pracującej: kolano wbite w ziemię -->
-            <path d="M 268,170 C 284,158 314,162 336,176 L 410,222 C 420,228 418,248 400,250 L 306,216 C 274,204 256,186 268,170 Z" fill="url(#ft-pant-fg)" stroke="#64748b" stroke-width="1" stroke-opacity="0.55"/>
-            <!-- Podświetlenie rotatora biodra -->
-            <ellipse cx="290" cy="184" rx="22" ry="18" fill="url(#ft-glow-emerald)" class="anim-muscle-pulse" filter="url(#ft-blur-soft)"/>
-            <!-- Podudzie i pięta unosząca się wokół osi kolana (404, 236) -->
-            <g transform="translate(404,236)">
-              <g class="anim-hip9090-lift">
-                <path d="M -8,-12 L 96,-10 C 106,-10 108,8 96,10 L -6,14 C -16,14 -16,-12 -8,-12 Z" fill="url(#ft-pant-fg)" stroke="#10b981" stroke-width="2"/>
-                <!-- Stopa neutralna (pięta prowadzi ruch w górę) -->
-                <path d="M 94,-10 L 116,-30 C 122,-36 132,-28 128,-20 L 112,8 C 106,12 96,12 94,8 Z" fill="url(#ft-sock)" stroke="#34d399" stroke-width="1.4"/>
-              </g>
-            </g>
-            <!-- Pulsujący pierścień osi w kolanie (wbite w ziemię) -->
-            <circle cx="404" cy="236" r="14" fill="none" stroke="#f59e0b" stroke-width="2.4" class="anim-anchor-pulse"/>
-            <circle cx="404" cy="236" r="6" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.6"/>
-            <!-- Strzałka docisku kolana w ziemię -->
-            ${svgSingleArrow(404, 172, 404, 212, '#f59e0b')}
-            <!-- Szmaragdowy łuk kierunku unoszenia pięty -->
-            <path d="M 526,220 A 122 122 0 0 0 510,150" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
-            <polyline points="502,160 510,150 520,156" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>`;
-      }
-
-      return `<svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vizType}">${body}</svg>`;
+    function setExerciseImg(imgEl, vizType) {
+      if (!imgEl) return;
+      if (imgEl.dataset.viz === vizType) return;
+      imgEl.dataset.viz = vizType;
+      imgEl.dataset.fb = '';
+      imgEl.onerror = () => {
+        if (!imgEl.dataset.fb) {
+          imgEl.dataset.fb = '1';
+          imgEl.src = getExerciseImageFallbackUrl(vizType);
+        }
+      };
+      imgEl.src = getExerciseImageUrl(vizType);
     }
 
     /* ===================================================================== */
@@ -1819,12 +1372,11 @@
 
     function renderVisualizationControls(ex) {
       const stageEl = document.getElementById('viz-stage');
-      const innerEl = document.getElementById('viz-svg-inner');
+      const imgEl = document.getElementById('viz-img');
       const captionWrap = document.getElementById('viz-caption-wrap');
       const captionPill = document.getElementById('viz-caption-pill');
       const videoEl = document.getElementById('viz-custom-video');
       const sidePill = document.getElementById('viz-side-pill');
-      const pauseBtn = document.getElementById('btn-viz-pause');
       const clearBtn = document.getElementById('btn-viz-clear-video');
 
       sidePill.textContent = ex.side;
@@ -1840,7 +1392,6 @@
         captionWrap.classList.add('hidden');
         videoEl.classList.remove('hidden');
         clearBtn.classList.remove('hidden');
-        pauseBtn.classList.add('hidden');
         if (videoEl.src !== customUrl) {
           videoEl.src = customUrl;
           videoEl.play().catch(() => {});
@@ -1849,18 +1400,12 @@
         videoEl.pause();
         videoEl.classList.add('hidden');
         clearBtn.classList.add('hidden');
-        pauseBtn.classList.remove('hidden');
         stageEl.classList.remove('hidden');
         captionWrap.classList.remove('hidden');
-        stageEl.classList.toggle('viz-paused', state.vizPaused);
-        if (innerEl.dataset.viz !== ex.viz) {
-          innerEl.innerHTML = getExerciseSvg(ex.viz);
-          innerEl.dataset.viz = ex.viz;
-        }
-        innerEl.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        setExerciseImg(imgEl, ex.viz);
+        imgEl.alt = ex.name;
+        imgEl.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
       }
-
-      pauseBtn.textContent = state.vizPaused ? '▶' : '⏸';
     }
 
     function renderTraining() {
@@ -1958,7 +1503,7 @@
 
       const nextEx = EXERCISES[state.currentIndex];
       playBeep(784, 0.22, 'sine', 0.13);
-      speak(`Następne ćwiczenie. ${shortExerciseTitle(nextEx.name)}. Masz ${total} sekund na ustawienie.`);
+      speak(`Następne ćwiczenie: ${nextEx.spokenName || shortExerciseTitle(nextEx.name)}. Masz ${total} sekund na ustawienie.`);
 
       let lastTick = performance.now();
       state.transitionTimer = setInterval(() => {
@@ -2108,8 +1653,9 @@
       let prep = 3;
       const statusEl = document.getElementById('roll-auto-status');
       statusEl.textContent = `Przygotuj się: ${prep}...`;
+      const curEx = EXERCISES[state.currentIndex];
       playBeep(440, 0.09, 'sine', 0.09);
-      speak('Przygotuj się');
+      speak(`${curEx.spokenName || shortExerciseTitle(curEx.name)}. Przygotuj się.`);
 
       state.autoRollPrepTimer = setInterval(() => {
         prep--;
@@ -2269,8 +1815,9 @@
         state.holdPhase = 'prep';
         state.holdTimeLeft = 3.0;
         state.holdLastSpokenSec = null;
+        const curEx = EXERCISES[state.currentIndex];
         playBeep(440, 0.09, 'sine', 0.09);
-        speak('Przygotuj się. Kolano w ziemię.');
+        speak(`${curEx.spokenName || shortExerciseTitle(curEx.name)}. Przygotuj się. Kolano w ziemię.`);
       }
       runHoldLoop();
     }
@@ -2326,7 +1873,7 @@
                   </summary>
                   <div class="mt-2 space-y-2">
                     <div class="relative rounded-xl border border-slate-800 bg-[#080f1d] overflow-hidden">
-                      <div class="thumb-svg-stage" style="${isLeftSide(ex.side) ? 'transform:scaleX(-1);' : ''}">${getExerciseSvg(ex.viz)}</div>
+                      <img loading="lazy" src="${getExerciseImageUrl(ex.viz)}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${getExerciseImageFallbackUrl(ex.viz)}';}" alt="${ex.name}" class="w-full h-[155px] object-contain bg-[#080f1d]" style="${isLeftSide(ex.side) ? 'transform:scaleX(-1);' : ''}" />
                       <div class="pointer-events-none absolute bottom-1.5 inset-x-0 flex justify-center px-2">
                         <span class="px-2 py-0.5 rounded-full bg-deepbg/90 border text-[10px] font-extrabold ${getVizMeta(ex.viz).cls}">${getVizMeta(ex.viz).text}</span>
                       </div>
@@ -2851,7 +2398,7 @@
         e.stopPropagation();
         e.preventDefault();
         const ex = EXERCISES[state.currentIndex];
-        speak(`${shortExerciseTitle(ex.name)}. ${ex.tip}`);
+        speak(`${ex.spokenName || shortExerciseTitle(ex.name)}. ${ex.tip}`);
       });
 
       // Baner przerwy między ćwiczeniami
@@ -2939,17 +2486,10 @@
         }
       });
 
-      // Wizualizacja: Pauza, Powiększenie, Wideo
-      document.getElementById('btn-viz-pause').addEventListener('click', () => {
-        state.vizPaused = !state.vizPaused;
-        renderVisualizationControls(EXERCISES[state.currentIndex]);
-      });
-
+      // Wizualizacja: Powiększenie i własne wideo
       const zoomModal = document.getElementById('viz-zoom-modal');
-      const zoomStage = document.getElementById('viz-zoom-stage');
-      const zoomInner = document.getElementById('viz-zoom-svg-inner');
+      const zoomImg = document.getElementById('viz-zoom-img');
       const zoomCaption = document.getElementById('viz-zoom-caption');
-      const zoomPauseBtn = document.getElementById('btn-viz-zoom-pause');
 
       document.getElementById('btn-viz-zoom').addEventListener('click', () => {
         const ex = EXERCISES[state.currentIndex];
@@ -2961,19 +2501,11 @@
         const meta = getVizMeta(ex.viz);
         zoomCaption.textContent = meta.text;
         zoomCaption.className = `px-3 py-1 rounded-full bg-deepbg/90 border text-xs font-extrabold shadow ${meta.cls}`;
-        zoomInner.innerHTML = getExerciseSvg(ex.viz);
-        zoomInner.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
-        zoomStage.classList.toggle('viz-paused', state.vizPaused);
-        zoomPauseBtn.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
+        setExerciseImg(zoomImg, ex.viz);
+        zoomImg.alt = ex.name;
+        zoomImg.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
         state.zoomOpen = true;
         zoomModal.classList.remove('hidden');
-      });
-
-      zoomPauseBtn.addEventListener('click', () => {
-        state.vizPaused = !state.vizPaused;
-        renderVisualizationControls(EXERCISES[state.currentIndex]);
-        zoomStage.classList.toggle('viz-paused', state.vizPaused);
-        zoomPauseBtn.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
       });
 
       function closeZoomModal() {

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FizjoTrening" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1220" />
   <title>FizjoTrening – Wałek & Mobilizacja 90/90</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,11 +20,11 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            slatebg: '#0f172a',
-            cardbg: '#1e293b',
+            deepbg: '#0b1220',
+            cardbg: '#131c31',
             emeraldacc: '#10b981',
             skyacc: '#38bdf8',
-            amberacc: '#f59e0b',
+            amberacc: '#f59e0b'
           }
         }
       }
@@ -32,14 +32,13 @@
   </script>
   <style>
     html, body {
-      background-color: #0f172a;
+      background-color: #0b1220;
       color: #f8fafc;
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
 
-    /* Bezpieczne marginesy pod wycięcie ekranu (notch / home indicator) */
     .safe-top {
       padding-top: max(0.75rem, env(safe-area-inset-top));
     }
@@ -47,149 +46,90 @@
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
-    /* Siatka techniczna dla paneli wizualizacji */
-    .viz-grid-bg {
-      background-color: #0b1224;
-      background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
+    /* Pierścień postępu dla stopera 90/90 */
+    .ring-progress {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 0.1s linear;
     }
 
-    /* Jawne wymiary SVG gwarantujące widoczność we wszystkich przeglądarkach */
-    .svg-main {
+    /* Gwarantowana wysokość kontenerów Canvas */
+    #viz-canvas {
       display: block;
       width: 100%;
-      height: 220px;
+      height: 230px;
     }
-    .svg-thumb {
-      display: block;
-      width: 100%;
-      height: 150px;
-    }
-    .svg-zoom {
+    #viz-zoom-canvas {
       display: block;
       width: 100%;
       height: 320px;
     }
-
-    /* Pauzowanie animacji */
-    .viz-paused * {
-      animation-play-state: paused !important;
-    }
-
-    /* Animacje CSS dla 8 scen ćwiczeń */
-    @keyframes pulseMuscle {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
-    }
-    @keyframes rollSlideMed {
-      0%, 100% { transform: translateX(-18px); }
-      50% { transform: translateX(18px); }
-    }
-    @keyframes rollSlideLong {
-      0%, 100% { transform: translateX(-32px); }
-      50% { transform: translateX(32px); }
-    }
-    @keyframes rollSlideShort {
-      0%, 100% { transform: translateX(-9px); }
-      50% { transform: translateX(9px); }
-    }
-    @keyframes rollAdductor {
-      0%, 100% { transform: translate(-16px, 4px); }
-      50% { transform: translate(16px, -4px); }
-    }
-    @keyframes rollerSpinMed {
-      0%, 100% { transform: rotate(-40deg); }
-      50% { transform: rotate(40deg); }
-    }
-    @keyframes rollerSpinLong {
-      0%, 100% { transform: rotate(-70deg); }
-      50% { transform: rotate(70deg); }
-    }
-    @keyframes rollerSpinShort {
-      0%, 100% { transform: rotate(-18deg); }
-      50% { transform: rotate(18deg); }
-    }
-    @keyframes lift9090 {
-      0%, 12% { transform: rotate(0deg); }
-      26%, 76% { transform: rotate(-32deg); }
-      90%, 100% { transform: rotate(0deg); }
-    }
-
-    .anim-muscle { animation: pulseMuscle 2.2s ease-in-out infinite; }
-    .anim-slide-med { animation: rollSlideMed 3.8s ease-in-out infinite; }
-    .anim-slide-long { animation: rollSlideLong 4.4s ease-in-out infinite; }
-    .anim-slide-short { animation: rollSlideShort 3.0s ease-in-out infinite; }
-    .anim-adductor { animation: rollAdductor 3.8s ease-in-out infinite; }
-    .anim-spin-med { transform-box: fill-box; transform-origin: center; animation: rollerSpinMed 3.8s ease-in-out infinite; }
-    .anim-spin-long { transform-box: fill-box; transform-origin: center; animation: rollerSpinLong 4.4s ease-in-out infinite; }
-    .anim-spin-short { transform-box: fill-box; transform-origin: center; animation: rollerSpinShort 3.0s ease-in-out infinite; }
-    .anim-lift-9090 {
-      transform-box: fill-box;
-      transform-origin: 12% 85%;
-      animation: lift9090 7.0s ease-in-out infinite;
+    .thumb-canvas {
+      display: block;
+      width: 100%;
+      height: 150px;
     }
   </style>
 </head>
-<body class="min-h-screen bg-slatebg text-slate-100 flex flex-col selection:bg-emerald-500/30">
+<body class="min-h-screen bg-deepbg text-slate-100 flex flex-col selection:bg-emerald-500/30">
 
   <!-- ===================================================================== -->
-  <!-- PASEK GÓRNY: POSTĘP DNIA, STREAK, WAKE LOCK, DŹWIĘK/LEKTOR            -->
+  <!-- PASEK GÓRNY: LOGO, POSTĘP DNIA, SERIA, WAKE LOCK, LEKTOR              -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 bg-slatebg/95 backdrop-blur-md border-b border-slate-800 px-4 pb-3 safe-top">
+  <header class="sticky top-0 z-30 bg-deepbg/95 backdrop-blur-md border-b border-slate-800/90 px-4 pb-3 safe-top">
     <div class="max-w-3xl mx-auto flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-white">FizjoTrening</h1>
             <div class="flex items-center gap-2 text-xs text-slate-400">
-              <span id="header-progress-text" class="font-semibold text-emerald-400">0 / 15</span>
+              <span id="header-progress-text" class="font-bold text-emerald-400">0 / 15</span>
               <span>•</span>
-              <span id="header-streak" class="inline-flex items-center gap-1 text-amber-400 font-semibold">🔥 0 dni</span>
+              <span id="header-streak" class="inline-flex items-center gap-1 text-amber-400 font-bold">🔥 0 dni</span>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button id="btn-toggle-wakelock" type="button" title="Zapobiegaj wygaszaniu ekranu"
-            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-slate-300">
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700/80 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-slate-300">
             <span id="wakelock-icon">🌙</span>
             <span id="wakelock-label" class="hidden sm:inline">Auto-wygaszanie</span>
           </button>
 
           <button id="btn-toggle-audio" type="button"
-            class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold">
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700/80 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-slate-200">
             <span id="audio-icon" class="text-emerald-400">🔊</span>
             <span id="audio-label" class="hidden sm:inline">Lektor WŁ</span>
           </button>
         </div>
       </div>
 
-      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+      <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
         <div id="header-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- GŁÓWNA ZAWARTOŚĆ (4 ZAKŁADKI)                                         -->
+  <!-- GŁÓWNA ZAWARTOŚĆ (padding-bottom: 96px chroni przed dolnym paskiem)   -->
   <!-- ===================================================================== -->
-  <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-28">
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4" style="padding-bottom: 96px;">
 
     <!-- =================================================================== -->
     <!-- ZAKŁADKA 1: TRENING                                                 -->
     <!-- =================================================================== -->
     <section id="tab-training" class="space-y-4">
-      <!-- Karta nagłówka ćwiczenia -->
-      <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+
+      <!-- Karta ćwiczenia + ZAWSZE widoczne wskazówki fizjoterapeuty -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <span id="tr-section-badge" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span id="tr-section-badge" class="text-xs font-bold uppercase tracking-wider text-slate-400">
             Część I – Wałek (po 20 powtórzeń)
           </span>
           <span id="tr-side-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide">
@@ -206,23 +146,23 @@
           </span>
         </div>
 
-        <!-- Karta wskazówek fizjoterapeuty -->
-        <div class="mt-4 bg-slate-900/70 border border-slate-700/70 rounded-xl p-3.5">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+        <!-- ZAWSZE WIDOCZNY BOKS WSKAZÓWEK -->
+        <div class="mt-4 bg-deepbg/80 border border-slate-700/80 rounded-xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
               <span>💡</span> Wskazówki fizjoterapeuty
             </span>
             <button id="btn-read-tip" type="button"
-              class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 active:scale-95 transition">
-              🗣️ Przeczytaj
+              class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 border border-sky-500/30 active:scale-95 transition">
+              🔊 Przeczytaj
             </button>
           </div>
-          <p id="tr-tip" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+          <p id="tr-tip" class="text-sm sm:text-base text-slate-100 leading-relaxed font-normal"></p>
         </div>
       </div>
 
-      <!-- PANEL ANIMOWANEJ WIZUALIZACJI SVG / WŁASNEGO WIDEO -->
-      <div id="viz-panel" class="relative w-full min-h-[220px] rounded-2xl border border-slate-700/80 viz-grid-bg overflow-hidden shadow-lg">
+      <!-- PANEL WIZUALIZACJI HTML5 CANVAS 2D / WŁASNE WIDEO -->
+      <div class="relative w-full rounded-2xl border border-slate-800 bg-[#080f1d] overflow-hidden shadow-lg">
         <!-- Plakietka strony w lewym górnym rogu -->
         <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none">
           <span id="viz-side-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider shadow">
@@ -238,30 +178,30 @@
           </button>
           <button id="btn-viz-zoom" type="button" title="Powiększ wizualizację"
             class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 active:scale-95 transition">
-            ⛶
+            ⛶ Powiększ
           </button>
-          <button id="btn-viz-video" type="button" title="Podłącz lokalny plik wideo (.mov/.mp4)"
+          <button id="btn-viz-video" type="button" title="Podłącz lokalny plik wideo (.mp4/.mov)"
             class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-bold text-sky-300 active:scale-95 transition">
             🎬 Wideo
           </button>
-          <button id="btn-viz-clear-video" type="button" title="Wróć do wizualizacji SVG"
+          <button id="btn-viz-clear-video" type="button" title="Wróć do animacji Canvas"
             class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 active:scale-95 transition">
-            ✕ SVG
+            ✕ Animacja
           </button>
           <input id="viz-video-input" type="file" accept="video/*,.mov,.mp4,.webm" class="hidden" />
         </div>
 
-        <!-- Kontener SVG (zawsze z min-height: 220px) -->
-        <div id="viz-svg-container" class="w-full min-h-[220px] pt-8 pb-1 px-1"></div>
+        <!-- Główny Canvas 2D (wysokość 230px) -->
+        <canvas id="viz-canvas"></canvas>
 
-        <!-- Opcjonalny odtwarzacz lokalnego wideo użytkownika -->
-        <video id="viz-custom-video" class="hidden w-full h-[240px] object-contain bg-slate-950" controls loop muted playsinline></video>
+        <!-- Opcjonalny odtwarzacz lokalnego wideo -->
+        <video id="viz-custom-video" class="hidden w-full h-[230px] object-contain bg-slate-950" controls loop muted playsinline></video>
       </div>
 
-      <!-- PANEL DLA ĆWICZEŃ NA WAŁKU (TYP: 'roll') -->
-      <div id="panel-roll" class="bg-cardbg border border-slate-700/80 rounded-2xl p-5 shadow-lg space-y-5">
+      <!-- PANEL DLA WAŁKA (ĆWICZENIA 1–13) -->
+      <div id="panel-roll" class="bg-cardbg border border-slate-800 rounded-2xl p-5 shadow-lg space-y-5">
         <div class="text-center">
-          <div class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1">Licznik powtórzeń</div>
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Licznik powtórzeń</div>
           <div class="flex items-baseline justify-center gap-2">
             <span id="roll-count" class="text-7xl sm:text-8xl font-black tracking-tight text-white tabular-nums">0</span>
             <span class="text-2xl sm:text-3xl font-bold text-slate-500">/ 20</span>
@@ -278,17 +218,17 @@
 
         <div class="grid grid-cols-2 gap-3">
           <button id="btn-roll-minus" type="button"
-            class="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-bold text-slate-200 transition">
+            class="py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 font-bold text-slate-200 transition">
             −1
           </button>
           <button id="btn-roll-reset" type="button"
-            class="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 font-bold text-slate-300 transition">
+            class="py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 font-bold text-slate-300 transition">
             ↺ Resetuj
           </button>
         </div>
 
-        <!-- Tryb Auto-tempo (Lektor) -->
-        <div class="pt-4 border-t border-slate-700/80 space-y-3">
+        <!-- Auto-tempo (Lektor) -->
+        <div class="pt-4 border-t border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
@@ -299,7 +239,7 @@
             <span id="roll-tempo-val" class="text-sm font-extrabold text-sky-400 tabular-nums">2.5 s / powt.</span>
           </div>
 
-          <input id="roll-tempo-slider" type="range" min="1.5" max="4.0" step="0.1" value="2.5"
+          <input id="roll-tempo-slider" type="range" min="1.5" max="5.0" step="0.1" value="2.5"
             class="w-full accent-sky-400 h-2 bg-slate-800 rounded-lg cursor-pointer" />
 
           <button id="btn-roll-auto" type="button"
@@ -310,10 +250,10 @@
         </div>
       </div>
 
-      <!-- PANEL DLA MOBILIZACJI 90/90 (TYP: 'hold') -->
-      <div id="panel-hold" class="hidden bg-cardbg border border-slate-700/80 rounded-2xl p-5 shadow-lg space-y-5">
+      <!-- PANEL DLA MOBILIZACJI 90/90 (ĆWICZENIA 14–15: 8 × 5 s) -->
+      <div id="panel-hold" class="hidden bg-cardbg border border-slate-800 rounded-2xl p-5 shadow-lg space-y-5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Interwał 8 × 5 s</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Interwał 8 × 5 s (3 s przerwy)</span>
           <span id="hold-rep-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-sm font-extrabold text-white">
             Seria 0 / 8
           </span>
@@ -323,7 +263,6 @@
           <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
             <svg class="w-full h-full" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
               <circle cx="110" cy="110" r="96" fill="none" stroke="#1e293b" stroke-width="14" />
-              <circle cx="110" cy="110" r="96" fill="none" stroke="#334155" stroke-width="14" opacity="0.45" />
               <circle id="hold-ring" class="ring-progress" cx="110" cy="110" r="96" fill="none"
                 stroke="#38bdf8" stroke-width="14" stroke-linecap="round"
                 stroke-dasharray="603.19" stroke-dashoffset="0" />
@@ -347,18 +286,14 @@
           </button>
           <button id="btn-hold-reset" type="button"
             class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-bold text-lg transition">
-            ↺ Reset
+            ↺ Resetuj
           </button>
         </div>
 
-        <div class="pt-3 border-t border-slate-700/80 space-y-2">
-          <div class="flex items-center justify-between text-xs sm:text-sm">
-            <span class="text-slate-300 font-semibold">Przerwa między powtórzeniami</span>
-            <span id="hold-rest-val" class="font-extrabold text-amber-400 tabular-nums">4 s</span>
-          </div>
-          <input id="hold-rest-slider" type="range" min="2" max="6" step="1" value="4"
-            class="w-full accent-amber-400 h-2 bg-slate-800 rounded-lg cursor-pointer" />
-        </div>
+        <button id="btn-hold-manual-plus" type="button"
+          class="w-full py-3.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 font-bold text-sm sm:text-base active:scale-95 transition">
+          +1 Seria ręcznie
+        </button>
       </div>
 
       <!-- NAWIGACJA MIĘDZY ĆWICZENIAMI -->
@@ -375,13 +310,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ZAKŁADKA 2: LISTA (15) - CHECKLISTA Z MINIATURAMI SVG               -->
+    <!-- ZAKŁADKA 2: LISTA (15)                                              -->
     <!-- =================================================================== -->
     <section id="tab-list" class="hidden space-y-5">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold text-white">Plan dnia (15 ćwiczeń)</h2>
-          <p class="text-xs text-slate-400">Rozwiń ćwiczenie, aby zobaczyć animowaną miniaturę SVG i wskazówkę.</p>
+          <p class="text-xs text-slate-400">Rozwiń ćwiczenie, aby zobaczyć podgląd Canvas i wskazówkę.</p>
         </div>
         <button id="btn-reset-day" type="button"
           class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold active:scale-95 transition">
@@ -396,10 +331,11 @@
     <!-- ZAKŁADKA 3: KAMERA AI (BETA - MEDIAPIPE POSE LANDMARKER)            -->
     <!-- =================================================================== -->
     <section id="tab-camera" class="hidden space-y-4">
-      <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4 space-y-3">
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-            <span>📷</span> Kamera AI <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Beta</span>
+            <span>📷</span> Kamera AI
+            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Beta</span>
           </h2>
           <span id="cam-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">
             Wyłączona
@@ -407,20 +343,24 @@
         </div>
 
         <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl p-3 text-xs sm:text-sm text-sky-200 leading-relaxed">
-          <strong>Ustawienie telefonu:</strong> Postaw telefon <strong>z boku (profil)</strong>, ok. <strong>30–50 cm nad podłogą</strong>, w odległości 1.5–2.5 m, tak aby całe ciało było widoczne w kadrze. Model MediaPipe ładuje się dopiero po kliknięciu startu.
+          <strong>Ustawienie telefonu:</strong> Postaw telefon <strong>z boku (profil)</strong>, ok. <strong>30–50 cm nad podłogą</strong>, w odległości 1.5–2.5 m, aby całe ciało było w kadrze. Model MediaPipe ładuje się dopiero po kliknięciu startu.
         </div>
 
-        <!-- Diagnostyka bezpiecznego połączenia (HTTPS / localhost) -->
+        <!-- Ostrzeżenie o braku HTTPS -->
         <div id="cam-secure-warning" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl p-3.5 text-xs sm:text-sm text-amber-200 leading-relaxed space-y-1">
           <div class="font-extrabold text-amber-300 flex items-center gap-1.5">
             <span>⚠️</span> Wymagane bezpieczne połączenie (HTTPS)
           </div>
           <p>
-            Aplikacja została otwarta przez niezabezpieczony adres (np. <code>http://</code> po IP w sieci domowej lub lokalny plik <code>file://</code>). Przeglądarki w telefonie blokują wtedy dostęp do kamery.
+            Aplikacja została otwarta przez niezabezpieczony adres (np. <code>http://</code> lub lokalny plik <code>file://</code>). Otwórz ją przez <strong>GitHub Pages (HTTPS)</strong> lub <code>localhost</code>, aby uruchomić kamerę.
           </p>
-          <p class="text-amber-100/90">
-            Aby uruchomić Kamerę AI, otwórz plik przez <strong>HTTPS</strong> (np. prywatny <strong>Tailscale Serve</strong>, lokalny serwer z certyfikatem lub statyczny hosting HTTPS jak GitHub Pages).
-          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cam-ex-select" class="text-xs font-bold uppercase tracking-wider text-slate-400">Aktywne ćwiczenie</label>
+          <select id="cam-ex-select"
+            class="w-full rounded-xl bg-deepbg border border-slate-700 px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+          </select>
         </div>
 
         <div class="space-y-1.5">
@@ -479,19 +419,19 @@
     <!-- =================================================================== -->
     <section id="tab-history" class="hidden space-y-5">
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4">
+        <div class="bg-cardbg border border-slate-800 rounded-2xl p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Aktualna seria</div>
           <div id="hist-streak" class="text-3xl sm:text-4xl font-black text-amber-400 mt-1">0 dni</div>
           <div class="text-xs text-slate-400 mt-1">Pełne treningi z rzędu (15/15)</div>
         </div>
-        <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4">
+        <div class="bg-cardbg border border-slate-800 rounded-2xl p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ukończone dni</div>
           <div id="hist-total" class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1">0</div>
           <div class="text-xs text-slate-400 mt-1">Łącznie zapisanych (15/15)</div>
         </div>
       </div>
 
-      <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base sm:text-lg font-extrabold text-white">Ostatnie 14 dni</h2>
           <span class="text-xs text-slate-400">Zapis lokalny w przeglądarce</span>
@@ -505,7 +445,7 @@
   <!-- ===================================================================== -->
   <!-- DOLNA NAWIGACJA (4 ZAKŁADKI)                                          -->
   <!-- ===================================================================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slatebg/95 backdrop-blur-md border-t border-slate-800 px-2 pt-2 safe-bottom">
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-deepbg/95 backdrop-blur-md border-t border-slate-800 px-2 pt-2 safe-bottom">
     <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
       <button data-tab="training" type="button" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-bold transition">
         <span class="text-lg leading-none mb-1">🏋️</span>
@@ -545,7 +485,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL POWIĘKSZENIA WIZUALIZACJI SVG (FULLSCREEN)                      -->
+  <!-- MODAL POWIĘKSZENIA WIZUALIZACJI CANVAS                                -->
   <!-- ===================================================================== -->
   <div id="viz-zoom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-4xl bg-cardbg border border-slate-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
@@ -565,205 +505,305 @@
           </button>
         </div>
       </div>
-      <div id="viz-zoom-stage" class="w-full min-h-[320px] viz-grid-bg p-3"></div>
-      <div class="px-4 py-3 bg-slate-900/80 border-t border-slate-800">
-        <p id="viz-zoom-tip" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="w-full bg-[#080f1d] p-2">
+        <canvas id="viz-zoom-canvas"></canvas>
+      </div>
+      <div class="px-4 py-3.5 bg-deepbg/90 border-t border-slate-800">
+        <p id="viz-zoom-tip" class="text-sm text-slate-200 leading-relaxed"></p>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIKA APLIKACJI (100% LOKALNA, BEZ BŁĘDÓW JS)                        -->
+  <!-- LOGIKA APLIKACJI + SILNIK ANIMACJI HTML5 CANVAS 2D                    -->
   <!-- ===================================================================== -->
   <script>
+    'use strict';
+
     /**
-     * PEŁNA LISTA 15 ĆWICZEŃ W DOKŁADNEJ KOLEJNOŚCI
+     * DOKŁADNA LISTA 15 ĆWICZEŃ W KOLEJNOŚCI Z NAGRANIA
      */
     const EXERCISES = [
       {
         id: 1,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '1. Podudzie (przód-bok przy piszczeli) – Prawa',
+        viz: 'calf',
         side: 'PRAWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'podudzie',
         camThreshold: 0.06,
-        tip: 'Klęk podparty, wałek przed sobą. Noga lekko zrotowana do środka — roluj mięsień obok kości piszczelowej, nigdy po samej kości.'
+        tip: 'Klęk podparty, wałek lekko przed sobą. Zrotuj nogę lekko do środka, oprzyj wyraźny ciężar ciała na mięśniu po bocznej stronie piszczeli. Nie roluj bezpośrednio po samej kości!'
       },
       {
         id: 2,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '2. Podudzie (przód-bok przy piszczeli) – Lewa',
+        viz: 'calf',
         side: 'LEWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'podudzie',
         camThreshold: 0.06,
-        tip: 'Klęk podparty, wałek przed sobą. Noga lekko zrotowana do środka — roluj mięsień obok kości piszczelowej, nigdy po samej kości.'
+        tip: 'Klęk podparty, wałek lekko przed sobą. Zrotuj nogę lekko do środka, oprzyj wyraźny ciężar ciała na mięśniu po bocznej stronie piszczeli. Nie roluj bezpośrednio po samej kości!'
       },
       {
         id: 3,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '3. Przód ud (obustronnie)',
+        viz: 'quads',
         side: 'OBUSTRONNIE',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'przod_ud',
         camThreshold: 0.07,
-        tip: 'Podpór przodem na łokciach, dłonie płasko na macie. Uda możliwie rozluźnione — nie napinaj mięśni, przetaczaj aż tuż nad kolana.'
+        tip: 'Podpór przodem na przedramionach, dłonie płasko na ziemi. Powoli wciągaj się rękami do przodu aż do kolan. Kluczowe: nie napinaj ud na maksa — utrzymuj mięśnie rozluźnione, aby wałek zagłębił się w tkankę.'
       },
       {
         id: 4,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '4. Jedno udo / zginacze biodra (od pasa w dół) – Prawa',
+        viz: 'single_quad',
         side: 'PRAWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'jedno_udo',
         camThreshold: 0.06,
-        tip: 'Podpór na przedramionach, druga noga ugięta do boku dla kontroli nacisku. Roluj od pasa w dół (~5 cm niżej), omijaj wystające kości.'
+        tip: 'Podpór na przedramionach, jedno udo na wałku, druga noga ugięta i odwiedziona do boku dla stabilizacji. Pracuj od pasa w dół (korekta: wałek ~5 cm niżej), omijaj wyczuwalny punkt kostny.'
       },
       {
         id: 5,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '5. Jedno udo / zginacze biodra (od pasa w dół) – Lewa',
+        viz: 'single_quad',
         side: 'LEWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'jedno_udo',
         camThreshold: 0.06,
-        tip: 'Podpór na przedramionach, druga noga ugięta do boku dla kontroli nacisku. Roluj od pasa w dół (~5 cm niżej), omijaj wystające kości.'
+        tip: 'Podpór na przedramionach, jedno udo na wałku, druga noga ugięta i odwiedziona do boku dla stabilizacji. Pracuj od pasa w dół (korekta: wałek ~5 cm niżej), omijaj wyczuwalny punkt kostny.'
       },
       {
         id: 6,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '6. Pośladek – Prawy',
-        side: 'PRAWA',
-        type: 'roll',
+        viz: 'glute',
+        side: 'PRAWY',
+        mode: 'roll',
         target: 20,
-        viz: 'posladek',
         camThreshold: 0.055,
-        tip: 'Siad na wałku, podpór dłonią lub przedramieniem z tyłu, kolana blisko siebie. Skup się na miejscach największego napięcia.'
+        tip: 'Siad na wałku na jednym pośladku, kolana złączone blisko siebie, ręka lub przedramię z tyłu (niżej na łokciu = głębiej). Skup się i zatrzymaj na miejscach największego napięcia/dyskomfortu.'
       },
       {
         id: 7,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '7. Pośladek – Lewy',
-        side: 'LEWA',
-        type: 'roll',
+        viz: 'glute',
+        side: 'LEWY',
+        mode: 'roll',
         target: 20,
-        viz: 'posladek',
         camThreshold: 0.055,
-        tip: 'Siad na wałku, podpór dłonią lub przedramieniem z tyłu, kolana blisko siebie. Skup się na miejscach największego napięcia.'
+        tip: 'Siad na wałku na jednym pośladku, kolana złączone blisko siebie, ręka lub przedramię z tyłu (niżej na łokciu = głębiej). Skup się i zatrzymaj na miejscach największego napięcia/dyskomfortu.'
       },
       {
         id: 8,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '8. Boczna strona miednicy (góra biodra) – Prawa',
+        viz: 'side_hip',
         side: 'PRAWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'bok_miednicy',
         camThreshold: 0.035,
-        tip: 'Leżenie na boku na przedramieniu, górna noga ugięta z przodu. Bardzo krótki ruch punktowy — ok. 10 cm góra-dół poniżej kości biodrowej.'
+        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta z przodu ze stopą na podłodze. Wałek w miękkim miejscu poniżej kości biodrowej. Bardzo krótki, powolny ruch punktowy: ok. 10 cm góra-dół.'
       },
       {
         id: 9,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '9. Boczna strona miednicy (góra biodra) – Lewa',
+        viz: 'side_hip',
         side: 'LEWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'bok_miednicy',
         camThreshold: 0.035,
-        tip: 'Leżenie na boku na przedramieniu, górna noga ugięta z przodu. Bardzo krótki ruch punktowy — ok. 10 cm góra-dół poniżej kości biodrowej.'
+        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta z przodu ze stopą na podłodze. Wałek w miękkim miejscu poniżej kości biodrowej. Bardzo krótki, powolny ruch punktowy: ok. 10 cm góra-dół.'
       },
       {
         id: 10,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '10. Boczna strona uda (cała długość) – Prawa',
+        viz: 'it_band',
         side: 'PRAWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'bok_uda',
         camThreshold: 0.075,
-        tip: 'Leżenie na boku na przedramieniu, górna stopa z przodu reguluje nacisk. Długi, płynny ruch wzdłuż całego boku uda — od biodra do kolana.'
+        tip: 'Pozycja jak wcześniej, przesuń wałek o szerokość dłoni niżej na bok uda. Roluj długim, płynnym ruchem równiutko od biodra aż nad kolano. Nacisk reguluj górną stopą opartą na podłodze.'
       },
       {
         id: 11,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '11. Boczna strona uda (cała długość) – Lewa',
+        viz: 'it_band',
         side: 'LEWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'bok_uda',
         camThreshold: 0.075,
-        tip: 'Leżenie na boku na przedramieniu, górna stopa z przodu reguluje nacisk. Długi, płynny ruch wzdłuż całego boku uda — od biodra do kolana.'
+        tip: 'Pozycja jak wcześniej, przesuń wałek o szerokość dłoni niżej na bok uda. Roluj długim, płynnym ruchem równiutko od biodra aż nad kolano. Nacisk reguluj górną stopą opartą na podłodze.'
       },
       {
         id: 12,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '12. Przywodziciele (wewnętrzna strona uda) – Prawa',
+        viz: 'adductors',
         side: 'PRAWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'przywodziciele',
         camThreshold: 0.06,
-        tip: 'Leżenie przodem na przedramionach, noga odwiedziona w bok z wyprostowanym kolanem. Roluj wewnętrzną stronę uda od kolana w górę ku pachwinie.'
+        tip: 'Podpór przodem na przedramionach, noga odwiedziona w bok. Utrzymuj wyprostowane kolano i przetaczaj wałek po wewnętrznej stronie uda od kolana w górę ku pachwinie.'
       },
       {
         id: 13,
         section: 'Część I – Wałek (po 20 powtórzeń)',
         name: '13. Przywodziciele (wewnętrzna strona uda) – Lewa',
+        viz: 'adductors',
         side: 'LEWA',
-        type: 'roll',
+        mode: 'roll',
         target: 20,
-        viz: 'przywodziciele',
         camThreshold: 0.06,
-        tip: 'Leżenie przodem na przedramionach, noga odwiedziona w bok z wyprostowanym kolanem. Roluj wewnętrzną stronę uda od kolana w górę ku pachwinie.'
+        tip: 'Podpór przodem na przedramionach, noga odwiedziona w bok. Utrzymuj wyprostowane kolano i przetaczaj wałek po wewnętrznej stronie uda od kolana w górę ku pachwinie.'
       },
       {
         id: 14,
         section: 'Część II – Mobilizacja bioder 90/90 (8 × 5 s)',
         name: '14. Rotacja wewnętrzna biodra 90/90 – Prawa',
+        viz: 'hip9090',
         side: 'PRAWA',
-        type: 'hold',
-        sets: 8,
+        mode: 'hold',
+        target: 8,
         holdSec: 5,
-        viz: 'rotacja_90_90',
         camThreshold: 0.04,
-        tip: 'Pozycja 90/90, łokieć na ziemi, zablokuj miednicę (bez skrętu tułowia). Wbij kolano w ziemię i unoś stopę prowadząc ruch piętą — przytrzymaj 5 sekund.'
+        tip: 'Obie nogi pod kątem ~90°, oprzyj się na łokciu po stronie przedniej nogi. Zablokuj miednicę (nie skręcaj tułowia), wbij mocno kolano pracującej nogi w ziemię i unoś stopę prowadząc ruch piętą (nie ściągaj palców w dół). Przytrzymaj 5 sekund w górze.'
       },
       {
         id: 15,
         section: 'Część II – Mobilizacja bioder 90/90 (8 × 5 s)',
         name: '15. Rotacja wewnętrzna biodra 90/90 – Lewa',
+        viz: 'hip9090',
         side: 'LEWA',
-        type: 'hold',
-        sets: 8,
+        mode: 'hold',
+        target: 8,
         holdSec: 5,
-        viz: 'rotacja_90_90',
         camThreshold: 0.04,
-        tip: 'Pozycja 90/90, łokieć na ziemi, zablokuj miednicę (bez skrętu tułowia). Wbij kolano w ziemię i unoś stopę prowadząc ruch piętą — przytrzymaj 5 sekund.'
+        tip: 'Obie nogi pod kątem ~90°, oprzyj się na łokciu po stronie przedniej nogi. Zablokuj miednicę (nie skręcaj tułowia), wbij mocno kolano pracującej nogi w ziemię i unoś stopę prowadząc ruch piętą (nie ściągaj palców w dół). Przytrzymaj 5 sekund w górze.'
       }
     ];
 
-    const STORAGE_KEY = 'fizjotrening_history_v1';
-    let svgCounter = 0; // Unikalny licznik ID dla gradientów SVG
+    const STORAGE_KEY = 'fizjotrening_history_v2';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
 
     /**
-     * STAN APLIKACJI
+     * CENTRALNY STAN APLIKACJI
      */
     const state = {
       activeTab: 'training',
       currentIndex: 0,
       audioEnabled: true,
       history: {},
+
+      // Screen Wake Lock
       wakeLock: null,
       wakeLockWanted: false,
 
-      // Licznik wałka
+      // Wizualizacja Canvas / Wideo
+      vizPaused: false,
+      vizTime: 0,
+      vizLastFrame: 0,
+      zoomOpen: false,
+      customVideos: {},
+
+      // Wałek (1–13)
+      rollCount: 0,
+      rollTempo: 2.5,
+      autoRollRunning: false,
+      autoRollPrepTimer: null,
+      autoRollTimer: null,
+
+      // Stoper 90/90 (14–15)
+      holdRep: 0,
+      holdPhase: 'idle', // 'idle' | 'prep' | 'hold' | 'rest' | 'done'
+      holdTimeLeft: 5.0,
+      holdLastSpokenSec: null,
+      holdRunning: false,
+      holdInterval: null,
+
+      // Kamera AI
+      camRunning: false,
+      camStream: null,
+      camRaf: null,
+      poseLandmarker: null,
+      camThreshold: 0.06,
+      camRollAnchorX: null,
+      camRollDir: 0,
+      camHoldActiveStart: null,
+      camHoldCooldown: false
+    };
+
+    /* ===================================================================== */
+    /* POMOCNICZE: DATY I LOCALSTORAGE                                       */
+    /* ===================================================================== */
+    function getDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.history = parsed;
+          }
+        }
+      } catch (e) {
+        state.history = {};
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+      } catch (e) {}
+    }
+
+    function getTodayDoneSet() {
+      return new Set(state.history[getDateKey()] || []);
+    }
+
+    function setTodayDoneSet(doneSet) {
+      state.history[getDateKey()] = Array.from(doneSet);
+      saveHistory();
+      updateHeaderStats();
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const done = (state.history[getDateKey(d)] || []).length;
+        if (done >= EXERCISES.length) {
+          streak++;
+        } else if (i === 0) {
+          continue;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    /* ===================================================================== */
+    /* SCREEN WAKE LOCK API                                                  */
+    /* ===================================================================== */
     function updateWakeLockUI() {
       const btn = document.getElementById('btn-toggle-wakelock');
       const icon = document.getElementById('wakelock-icon');
@@ -772,9 +812,9 @@
 
       if (!('wakeLock' in navigator)) {
         icon.textContent = '🌙';
-        label.textContent = 'Brak Wake Lock';
+        label.textContent = 'Auto-wygaszanie';
         btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold text-slate-500 opacity-60 cursor-not-allowed';
-        btn.title = 'Ta przeglądarka nie obsługuje blokady wygaszania ekranu';
+        btn.title = 'Ta przeglądarka nie obsługuje Screen Wake Lock';
         return;
       }
 
@@ -785,7 +825,7 @@
       } else {
         icon.textContent = '🌙';
         label.textContent = 'Auto-wygaszanie';
-        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-slate-300';
+        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cardbg border border-slate-700/80 hover:border-slate-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-slate-300';
       }
     }
 
@@ -800,7 +840,7 @@
           });
         }
       } catch (e) {
-        // Bezpieczny fallback (np. tryb oszczędzania baterii lub brak wsparcia)
+        // Bezpieczny fallback
       }
       updateWakeLockUI();
     }
@@ -825,47 +865,9 @@
       }
     }
 
-    function saveHistory() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
-      } catch (e) {}
-    }
-
-    function getTodayDoneSet() {
-      const key = getDateKey();
-      return new Set(state.history[key] || []);
-    }
-
-    function setTodayDoneSet(doneSet) {
-      const key = getDateKey();
-      state.history[key] = Array.from(doneSet);
-      saveHistory();
-      updateHeaderStats();
-    }
-
-    function calculateStreak() {
-      let streak = 0;
-      const today = new Date();
-      for (let i = 0; i < 365; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        const key = getDateKey(d);
-        const done = (state.history[key] || []).length;
-        if (done >= EXERCISES.length) {
-          streak++;
-        } else if (i === 0) {
-          // Dzisiejszy dzień jeszcze w trakcie — nie przerywaj serii z wczoraj
-          continue;
-        } else {
-          break;
-        }
-      }
-      return streak;
-    }
-
-    /**
-     * AUDIO: WEB AUDIO BEEP + WEB SPEECH API (PL-PL)
-     */
+    /* ===================================================================== */
+    /* DŹWIĘK I LEKTOR (WEB AUDIO + WEB SPEECH API PL-PL)                    */
+    /* ===================================================================== */
     let audioCtx = null;
     function playBeep(freq = 660, duration = 0.12, type = 'sine', vol = 0.18) {
       if (!state.audioEnabled) return;
@@ -900,312 +902,569 @@
       } catch (e) {}
     }
 
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !state.wakeLock) {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          document.getElementById('wakelock-badge').classList.remove('hidden');
-          state.wakeLock.addEventListener('release', () => {
-            state.wakeLock = null;
-            document.getElementById('wakelock-badge').classList.add('hidden');
-          });
-        }
-      } catch (e) {}
+    /* ===================================================================== */
+    /* SILNIK ANIMACJI HTML5 CANVAS 2D (8 ANATOMICZNYCH SCEN)                */
+    /* ===================================================================== */
+    function isLeftSide(side) {
+      return side === 'LEWA' || side === 'LEWY';
     }
 
-    /**
-     * GENERATOR 8 ANATOMICZNYCH SCEN SVG (BEZ <filter>, UNIKALNE ID, JAWNE WYMIARY)
-     */
-    function getExerciseSVG(vizType, side, sizeClass = 'svg-main') {
-      const id = 'g' + (++svgCounter);
-      const mirror = side === 'LEWA' ? 'transform="translate(480,0) scale(-1,1)"' : '';
-
-      const defs = `
-        <defs>
-          <linearGradient id="${id}_skinF" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#f8fafc"/>
-            <stop offset="60%" stop-color="#cbd5e1"/>
-            <stop offset="100%" stop-color="#94a3b8"/>
-          </linearGradient>
-          <linearGradient id="${id}_skinB" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#64748b"/>
-            <stop offset="100%" stop-color="#334155"/>
-          </linearGradient>
-          <linearGradient id="${id}_shirt" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#1d4ed8"/>
-            <stop offset="55%" stop-color="#1e293b"/>
-            <stop offset="100%" stop-color="#0f172a"/>
-          </linearGradient>
-          <linearGradient id="${id}_shorts" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#334155"/>
-            <stop offset="100%" stop-color="#0f172a"/>
-          </linearGradient>
-          <radialGradient id="${id}_roller" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#5eead4"/>
-            <stop offset="50%" stop-color="#14b8a6"/>
-            <stop offset="100%" stop-color="#0f766e"/>
-          </radialGradient>
-          <linearGradient id="${id}_rollerCyl" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#0f766e"/>
-            <stop offset="35%" stop-color="#5eead4"/>
-            <stop offset="70%" stop-color="#14b8a6"/>
-            <stop offset="100%" stop-color="#0f766e"/>
-          </linearGradient>
-          <linearGradient id="${id}_mat" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#1e293b"/>
-            <stop offset="100%" stop-color="#090f1d"/>
-          </linearGradient>
-        </defs>
-      `;
-
-      // Mata treningowa
-      const mat = `
-        <path d="M18 190 L462 190 L474 206 L6 206 Z" fill="url(#${id}_mat)" stroke="#334155" stroke-width="1.2"/>
-        <line x1="18" y1="190" x2="462" y2="190" stroke="#475569" stroke-width="1.2" opacity="0.8"/>
-      `;
-
-      // Wałek 3D z obracającymi się wypustkami
-      const roller3D = (cx, cy, r = 17, spinClass = 'anim-spin-med') => `
-        <g>
-          <ellipse cx="${cx}" cy="${cy + r + 3}" rx="${r + 8}" ry="4" fill="#020617" opacity="0.7"/>
-          <g class="${spinClass}">
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}_roller)" stroke="#99f6e4" stroke-width="1.5"/>
-            <circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.2"/>
-            <rect x="${cx - 2.5}" y="${cy - r - 2.2}" width="5" height="4" rx="1.5" fill="#99f6e4"/>
-            <rect x="${cx - 2.5}" y="${cy + r - 1.8}" width="5" height="4" rx="1.5" fill="#99f6e4"/>
-            <rect x="${cx - r - 2.2}" y="${cy - 2.5}" width="4" height="5" rx="1.5" fill="#99f6e4"/>
-            <rect x="${cx + r - 1.8}" y="${cy - 2.5}" width="4" height="5" rx="1.5" fill="#99f6e4"/>
-            <circle cx="${cx + r * 0.72}" cy="${cy - r * 0.72}" r="2.3" fill="#ccfbf1"/>
-            <circle cx="${cx - r * 0.72}" cy="${cy + r * 0.72}" r="2.3" fill="#ccfbf1"/>
-            <circle cx="${cx - r * 0.72}" cy="${cy - r * 0.72}" r="2.3" fill="#ccfbf1"/>
-            <circle cx="${cx + r * 0.72}" cy="${cy + r * 0.72}" r="2.3" fill="#ccfbf1"/>
-          </g>
-        </g>
-      `;
-
-      // Anatomiczna głowa
-      const head = (cx, cy, rot = 0) => `
-        <g transform="translate(${cx},${cy}) rotate(${rot})">
-          <path d="M-10 -9 C-4 -16 11 -14 14 -5 C16 0 17 4 14 7 C12 10 9 13 2 13 C-7 13 -13 6 -12 -3 Z"
-            fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-          <path d="M-11 -4 C-9 -13 6 -15 12 -9 C5 -10 -3 -7 -7 1 Z" fill="#1e293b"/>
-        </g>
-      `;
-
-      // Strefa mięśniowa z warstwową poświatą (ZERO <filter> / feGaussianBlur!)
-      const muscleZone = (d) => `
-        <g class="anim-muscle">
-          <path d="${d}" fill="#f43f5e" opacity="0.25" stroke="#fb7185" stroke-width="6" stroke-linejoin="round" stroke-opacity="0.25"/>
-          <path d="${d}" fill="#f43f5e" opacity="0.55" stroke="#fda4af" stroke-width="2" stroke-linejoin="round"/>
-          <path d="${d}" fill="#fb7185" opacity="0.85"/>
-        </g>
-      `;
-
-      // Czytelna etykieta tekstowa w pigułce (zawsze poza odbiciem lustrzanym)
-      const pillLabel = (x, y, text, color = '#38bdf8') => {
-        const w = Math.max(120, text.length * 7.2 + 26);
-        return `
-          <g>
-            <rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="22" rx="11"
-              fill="#0f172a" fill-opacity="0.92" stroke="${color}" stroke-width="1.2"/>
-            <text x="${x}" y="${y + 3}" text-anchor="middle" fill="${color}"
-              font-size="11.5" font-weight="800" font-family="Inter, system-ui, sans-serif">${text}</text>
-          </g>
-        `;
-      };
-
-      let body = '';
-      let labels = '';
-
-      if (vizType === 'podudzie') {
-        body = `
-          ${mat}
-          ${roller3D(258, 172, 17, 'anim-spin-med')}
-          <g class="anim-slide-med">
-            <ellipse cx="332" cy="191" rx="16" ry="3.5" fill="#020617" opacity="0.65"/>
-            <ellipse cx="165" cy="191" rx="26" ry="4" fill="#020617" opacity="0.65"/>
-            <path d="M210 118 C192 140 180 163 174 186 L128 188 C122 188 122 180 128 179 L166 175 C172 153 184 130 198 112 Z" fill="url(#${id}_skinB)"/>
-            <path d="M312 100 L322 186 L334 186 L324 100 Z" fill="url(#${id}_skinB)"/>
-            <path d="M206 102 C240 92 282 86 320 90 C328 93 326 114 314 116 C276 118 242 122 212 126 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M196 104 C216 100 232 108 234 126 C222 134 202 134 192 122 Z" fill="url(#${id}_shorts)"/>
-            ${head(346, 84, 18)}
-            <path d="M312 100 C318 128 326 156 332 186 L345 187 C345 182 340 180 338 176 C334 148 328 122 324 97 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="0.9"/>
-            <path d="M214 116 C244 122 274 132 294 144 C300 149 298 158 288 160 L212 162 C204 162 202 153 210 150 L272 146 C252 138 230 132 208 130 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M210 150 C196 150 188 156 190 164 C192 169 204 167 214 162 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M226 152 C245 149 268 149 282 152 C284 157 268 161 246 161 C232 161 222 157 226 152 Z')}
-          </g>
-          <path d="M206 218 L310 218 M206 218 L215 213 M206 218 L215 223 M310 218 L301 213 M310 218 L301 223" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Obok kości (piszczeli)', '#fda4af');
-      } else if (vizType === 'przod_ud') {
-        body = `
-          ${mat}
-          ${roller3D(232, 172, 17, 'anim-spin-long')}
-          <g class="anim-slide-long">
-            <ellipse cx="366" cy="191" rx="28" ry="4" fill="#020617" opacity="0.65"/>
-            <path d="M262 144 L166 152 L94 174 L88 164 L164 142 L262 136 Z" fill="url(#${id}_skinB)"/>
-            <path d="M350 114 C318 116 286 122 258 132 C254 142 260 150 272 150 C304 146 334 140 356 132 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M276 128 C258 130 240 134 232 146 C242 156 264 154 278 148 Z" fill="url(#${id}_shorts)"/>
-            ${head(382, 110, 14)}
-            <path d="M348 124 C344 146 342 166 344 184 L388 188 C394 188 394 181 388 180 L356 176 C356 160 358 142 360 126 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M262 140 C228 144 194 150 166 156 C140 162 114 172 92 178 C86 180 88 188 96 186 C122 180 148 172 172 166 C202 160 234 156 264 152 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M92 176 L76 186 C74 190 84 192 94 186 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M252 146 C226 150 198 154 176 158 C174 164 200 164 228 160 C244 157 256 152 252 146 Z')}
-          </g>
-          <path d="M158 218 L308 218 M158 218 L167 213 M158 218 L167 223 M308 218 L299 213 M308 218 L299 223" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Uda rozluźnione • do kolan', '#fdba74');
-      } else if (vizType === 'jedno_udo') {
-        body = `
-          ${mat}
-          ${roller3D(248, 172, 17, 'anim-spin-med')}
-          <g class="anim-slide-med">
-            <ellipse cx="366" cy="191" rx="28" ry="4" fill="#020617" opacity="0.65"/>
-            <ellipse cx="188" cy="192" rx="22" ry="4" fill="#020617" opacity="0.6"/>
-            <path d="M260 142 C236 154 212 168 202 184 L168 188 C162 188 162 180 170 178 L194 174 C204 160 224 146 248 136 Z" fill="url(#${id}_skinB)" stroke="#475569" stroke-width="0.9"/>
-            <path d="M350 114 C318 116 286 122 258 132 C254 142 260 150 272 150 C304 146 334 140 356 132 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M276 128 C258 130 240 134 232 146 C242 156 264 154 278 148 Z" fill="url(#${id}_shorts)"/>
-            ${head(382, 110, 14)}
-            <path d="M348 124 C344 146 342 166 344 184 L388 188 C394 188 394 181 388 180 L356 176 C356 160 358 142 360 126 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M262 140 C228 144 194 150 166 156 C140 162 114 172 92 178 C86 180 88 188 96 186 C122 180 148 172 172 166 C202 160 234 156 264 152 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M92 176 L76 186 C74 190 84 192 94 186 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M264 144 C248 146 232 148 222 152 C222 158 238 159 254 156 C264 154 268 148 264 144 Z')}
-          </g>
-          <path d="M196 218 L296 218 M196 218 L205 213 M196 218 L205 223 M296 218 L287 213 M296 218 L287 223" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Od pasa w dół (~5 cm niżej)', '#fdba74');
-      } else if (vizType === 'posladek') {
-        body = `
-          ${mat}
-          ${roller3D(216, 172, 18, 'anim-spin-med')}
-          <g class="anim-slide-med">
-            <ellipse cx="142" cy="191" rx="18" ry="4" fill="#020617" opacity="0.65"/>
-            <ellipse cx="326" cy="191" rx="22" ry="4" fill="#020617" opacity="0.65"/>
-            <path d="M224 146 C252 130 276 116 294 122 C308 132 316 160 322 184 L342 186 L334 174 C326 148 316 120 296 110 C274 104 246 120 216 136 Z" fill="url(#${id}_skinB)"/>
-            <path d="M182 102 C168 128 154 156 140 184 L124 186 C122 181 128 178 134 176 C148 150 162 122 172 96 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M174 86 C186 82 202 90 212 112 L224 142 C210 152 196 150 190 138 L172 102 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M192 134 C210 128 232 132 238 150 C226 160 204 160 192 148 Z" fill="url(#${id}_shorts)"/>
-            ${head(176, 66, 12)}
-            <path d="M216 150 C246 136 274 122 292 128 C306 138 314 164 320 186 L346 188 C348 182 340 178 332 176 C324 150 314 124 294 114 C272 108 244 124 212 138 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M320 182 L348 182 C354 184 352 190 344 190 L318 190 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M196 144 C206 136 224 138 230 148 C226 158 206 160 196 152 Z')}
-          </g>
-          <path d="M170 218 L266 218 M170 218 L179 213 M170 218 L179 223 M266 218 L257 213 M266 218 L257 223" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Skup się na napiętych punktach', '#fda4af');
-      } else if (vizType === 'bok_miednicy') {
-        body = `
-          ${mat}
-          ${roller3D(254, 172, 17, 'anim-spin-short')}
-          <g class="anim-slide-short">
-            <ellipse cx="364" cy="191" rx="26" ry="4" fill="#020617" opacity="0.65"/>
-            <ellipse cx="192" cy="191" rx="18" ry="4" fill="#020617" opacity="0.6"/>
-            <path d="M266 140 C226 148 184 156 144 164 C122 168 104 172 92 176 C88 180 92 186 100 184 C132 178 166 172 202 166 C226 162 248 158 268 154 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M94 174 L80 184 C78 188 88 190 98 184 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            <path d="M348 104 C320 114 290 126 262 134 C258 144 264 154 278 154 C308 146 336 136 356 124 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M278 132 C258 134 242 140 238 152 C248 160 268 158 280 152 Z" fill="url(#${id}_shorts)"/>
-            ${head(376, 96, 8)}
-            <path d="M346 116 C340 140 338 162 342 184 L384 188 C390 188 390 181 384 180 L354 176 C352 158 354 138 358 120 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M262 140 C240 122 218 116 206 126 C196 140 192 162 188 186 L202 187 C206 166 210 148 218 138 C228 134 242 142 256 152 Z" fill="url(#${id}_skinB)" stroke="#94a3b8" stroke-width="1"/>
-            <path d="M186 182 L208 184 C212 188 206 191 186 190 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M240 146 C248 141 262 142 266 150 C264 158 248 160 240 154 Z')}
-          </g>
-          <path d="M232 218 L276 218 M232 212 L232 224 M276 212 L276 224" stroke="#f59e0b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Krótki ruch ~10 cm', '#fbbf24');
-      } else if (vizType === 'bok_uda') {
-        body = `
-          ${mat}
-          ${roller3D(214, 172, 17, 'anim-spin-long')}
-          <g class="anim-slide-long">
-            <ellipse cx="364" cy="191" rx="26" ry="4" fill="#020617" opacity="0.65"/>
-            <ellipse cx="192" cy="191" rx="18" ry="4" fill="#020617" opacity="0.6"/>
-            <path d="M266 140 C226 148 184 156 144 164 C122 168 104 172 92 176 C88 180 92 186 100 184 C132 178 166 172 202 166 C226 162 248 158 268 154 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M94 174 L80 184 C78 188 88 190 98 184 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            <path d="M348 104 C320 114 290 126 262 134 C258 144 264 154 278 154 C308 146 336 136 356 124 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M278 132 C258 134 242 140 238 152 C248 160 268 158 280 152 Z" fill="url(#${id}_shorts)"/>
-            ${head(376, 96, 8)}
-            <path d="M346 116 C340 140 338 162 342 184 L384 188 C390 188 390 181 384 180 L354 176 C352 158 354 138 358 120 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M262 140 C240 122 218 116 206 126 C196 140 192 162 188 186 L202 187 C206 166 210 148 218 138 C228 134 242 142 256 152 Z" fill="url(#${id}_skinB)" stroke="#94a3b8" stroke-width="1"/>
-            <path d="M186 182 L208 184 C212 188 206 191 186 190 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M244 148 C216 153 186 158 162 163 C160 169 188 168 218 162 C236 158 248 153 244 148 Z')}
-          </g>
-          <path d="M144 218 L286 218 M144 218 L153 213 M144 218 L153 223 M286 218 L277 213 M286 218 L277 223" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Od biodra do kolana', '#fdba74');
-      } else if (vizType === 'przywodziciele') {
-        body = `
-          <rect x="40" y="42" width="400" height="164" rx="16" fill="url(#${id}_mat)" stroke="#334155" stroke-width="1.2"/>
-          <g transform="translate(274, 134) rotate(18)">
-            <ellipse cx="4" cy="4" rx="13" ry="34" fill="#020617" opacity="0.6"/>
-            <rect x="-12" y="-32" width="24" height="64" rx="10" fill="url(#${id}_rollerCyl)" stroke="#99f6e4" stroke-width="1.4"/>
-            <line x1="-10" y1="-16" x2="10" y2="-16" stroke="#ccfbf1" stroke-width="1.2" opacity="0.6"/>
-            <line x1="-10" y1="0" x2="10" y2="0" stroke="#ccfbf1" stroke-width="1.2" opacity="0.6"/>
-            <line x1="-10" y1="16" x2="10" y2="16" stroke="#ccfbf1" stroke-width="1.2" opacity="0.6"/>
-          </g>
-          <g class="anim-adductor">
-            <path d="M162 146 L142 200 L156 202 L176 148 Z" fill="url(#${id}_skinB)"/>
-            <path d="M148 92 L124 80 L144 68 M188 92 L212 80 L192 68" fill="none" stroke="url(#${id}_skinF)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M146 84 C158 78 178 78 190 84 L188 136 C176 142 160 142 148 136 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-            <path d="M148 132 L188 132 L192 154 L146 154 Z" fill="url(#${id}_shorts)"/>
-            <circle cx="168" cy="66" r="13" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-            <path d="M156 64 C158 53 178 53 180 64 C174 59 162 59 156 64 Z" fill="#1e293b"/>
-            <path d="M184 142 L352 108 C358 107 360 118 354 120 L186 156 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-            <path d="M350 108 L366 102 C370 106 368 118 356 120 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
-            ${muscleZone('M210 140 C242 133 276 126 304 120 C306 128 278 136 244 144 C224 148 210 146 210 140 Z')}
-          </g>
-          <path d="M222 184 L322 164 M222 184 L232 178 M222 184 L234 188 M322 164 L310 162 M322 164 L313 172" stroke="#38bdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Proste kolano • od kolana w górę', '#fda4af');
-      } else {
-        // rotacja_90_90
-        body = `
-          ${mat}
-          <ellipse cx="132" cy="191" rx="22" ry="4" fill="#020617" opacity="0.65"/>
-          <ellipse cx="292" cy="191" rx="20" ry="4" fill="#020617" opacity="0.65"/>
-          <path d="M222 152 C194 164 174 174 174 184 L222 190 C228 190 228 182 220 180 L192 176 C202 170 214 164 226 160 Z" fill="url(#${id}_skinB)" stroke="#475569" stroke-width="0.9"/>
-          <path d="M148 102 C138 132 128 160 122 184 L154 188 C160 188 160 180 154 179 L136 176 C142 154 150 130 158 106 Z" fill="url(#${id}_skinF)" stroke="#e2e8f0" stroke-width="1"/>
-          <path d="M146 92 C166 92 196 110 226 136 C222 150 208 156 196 148 C172 132 152 116 142 102 Z" fill="url(#${id}_shirt)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-          <path d="M196 140 C214 132 236 136 242 154 C230 164 208 164 196 152 Z" fill="url(#${id}_shorts)"/>
-          ${head(138, 74, 16)}
-          <path d="M164 100 C182 112 202 126 218 136" fill="none" stroke="#38bdf8" stroke-width="7.5" stroke-linecap="round"/>
-          <circle cx="220" cy="138" r="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-          <path d="M224 146 L292 178 C298 182 294 190 286 188 L218 158 Z" fill="url(#${id}_skinF)" stroke="#f8fafc" stroke-width="1.1"/>
-          ${muscleZone('M216 142 C226 136 240 142 238 152 C234 160 218 160 214 150 Z')}
-          <g class="anim-lift-9090">
-            <path d="M292 178 L372 176 C378 176 378 186 372 186 L292 188 Z" fill="#10b981" stroke="#6ee7b7" stroke-width="1.2"/>
-            <path d="M370 184 L382 160 C386 158 390 164 386 172 L376 187 Z" fill="#34d399" stroke="#d1fae5" stroke-width="1.1"/>
-          </g>
-          <circle cx="292" cy="183" r="6" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.6"/>
-          <path d="M292 144 L292 172 M286 165 L292 173 L298 165" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M394 180 A 95 95 0 0 0 374 126 M374 126 L372 136 M374 126 L383 131" stroke="#10b981" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        `;
-        labels = pillLabel(240, 24, 'Kolano w ziemię • Pięta w górę (5 s)', '#34d399');
-      }
-
-      return `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet" class="${sizeClass}">
-          ${defs}
-          <g ${mirror}>
-            ${body}
-          </g>
-          ${labels}
-        </svg>
-      `;
-    }
-
-    /**
-     * STYLE PLAKIETKI STRONY
-     */
     function getSideBadgeClasses(side) {
-      if (side === 'PRAWA') return 'bg-sky-500/20 text-sky-300 border border-sky-500/40';
-      if (side === 'LEWA') return 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      if (side === 'PRAWA' || side === 'PRAWY') return 'bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      if (side === 'LEWA' || side === 'LEWY') return 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
       return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
     }
 
-    /**
-     * AKTUALIZACJA NAGŁÓWKA
-     */
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawSegment(ctx, x1, y1, x2, y2, width, color, cap = 'round') {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = cap;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHead(ctx, x, y, r = 13) {
+      ctx.save();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(x - 2, y - 3, r * 0.85, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFoamRoller(ctx, cx, cy, r, angle) {
+      ctx.save();
+      // Cień pod wałkiem
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r + 3, r + 8, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      // Korpus wałka (turkus)
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+      grad.addColorStop(0, '#5eead4');
+      grad.addColorStop(0.55, '#14b8a6');
+      grad.addColorStop(1, '#0f766e');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#99f6e4';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Wypustki wokół obwodu
+      ctx.fillStyle = '#ccfbf1';
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const bx = Math.cos(a) * (r + 1.2);
+        const by = Math.sin(a) * (r + 1.2);
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Środkowy otwór
+      ctx.fillStyle = '#042f2e';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawMusclePulse(ctx, x1, y1, x2, y2, thickness, pulse) {
+      ctx.save();
+      const alphaOuter = 0.18 + pulse * 0.22;
+      const alphaInner = 0.55 + pulse * 0.35;
+      ctx.lineCap = 'round';
+
+      ctx.strokeStyle = `rgba(244, 63, 94, ${alphaOuter})`;
+      ctx.lineWidth = thickness + 10;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(251, 113, 133, ${alphaInner})`;
+      ctx.lineWidth = thickness;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDoubleArrow(ctx, x1, y1, x2, y2, color = '#38bdf8') {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 8;
+
+      // Grot na końcu
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - 0.5), y2 - headLen * Math.sin(angle - 0.5));
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle + 0.5), y2 - headLen * Math.sin(angle + 0.5));
+      ctx.stroke();
+
+      // Grot na początku
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + headLen * Math.cos(angle - 0.5), y1 + headLen * Math.sin(angle - 0.5));
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + headLen * Math.cos(angle + 0.5), y1 + headLen * Math.sin(angle + 0.5));
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, cx, cy, text, color = '#38bdf8') {
+      ctx.save();
+      ctx.font = '800 11.5px Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 26;
+      const ph = 24;
+      const x = cx - pw / 2;
+      const y = cy - ph / 2;
+
+      ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, pw, ph, 12);
+      } else {
+        ctx.rect(x, y, pw, ph);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.5);
+      ctx.restore();
+    }
+
+    function drawExerciseCanvas(canvas, vizType, side, t) {
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      // 1. Ciemne tło + siatka techniczna
+      ctx.fillStyle = '#080f1d';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      const gridStep = 24;
+      ctx.beginPath();
+      for (let gx = 0; gx < w; gx += gridStep) {
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+      }
+      for (let gy = 0; gy < h; gy += gridStep) {
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+      }
+      ctx.stroke();
+
+      // 2. Skalowanie ze sceny bazowej 480 × 230
+      const baseW = 480;
+      const baseH = 230;
+      const scale = Math.min(w / baseW, h / baseH);
+      const offsetX = (w - baseW * scale) / 2;
+      const offsetY = (h - baseH * scale) / 2;
+
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.0);
+      const waveMed = Math.sin(t * 1.7);
+      const waveLong = Math.sin(t * 1.45);
+      const waveShort = Math.sin(t * 2.2);
+
+      // Kolory anatomiczne (pierwszy plan vs tło)
+      const bgLimb = '#475569';
+      const fgLimb = '#e2e8f0';
+      const shirtCol = '#1d4ed8';
+      const shortsCol = '#334155';
+
+      // Rysowanie sylwetki (z ewentualnym odbiciem lustrzanym dla lewej strony)
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      if (isLeftSide(side)) {
+        ctx.translate(baseW, 0);
+        ctx.scale(-1, 1);
+      }
+
+      // Mata (dla wszystkich oprócz przywodzicieli z góry)
+      if (vizType !== 'adductors') {
+        const matGrad = ctx.createLinearGradient(0, 184, 0, 204);
+        matGrad.addColorStop(0, '#1e293b');
+        matGrad.addColorStop(1, '#0b1220');
+        ctx.fillStyle = matGrad;
+        ctx.beginPath();
+        ctx.moveTo(22, 184);
+        ctx.lineTo(458, 184);
+        ctx.lineTo(470, 200);
+        ctx.lineTo(10, 200);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      let labelText = '';
+      let labelColor = '#38bdf8';
+
+      if (vizType === 'calf') {
+        const dx = waveMed * 20;
+        drawFoamRoller(ctx, 255, 166, 17, waveMed * 0.9);
+        ctx.save();
+        ctx.translate(dx, 0);
+        // Noga podporowa (tło)
+        drawSegment(ctx, 205, 118, 172, 178, 14, bgLimb);
+        drawSegment(ctx, 172, 178, 128, 180, 11, bgLimb);
+        // Ręka tylna
+        drawSegment(ctx, 316, 102, 326, 180, 11, bgLimb);
+        // Tułów i spodenki
+        drawSegment(ctx, 212, 112, 318, 98, 28, shirtCol);
+        drawSegment(ctx, 200, 114, 224, 114, 26, shortsCol);
+        drawHead(ctx, 346, 86, 13);
+        // Ręka przednia
+        drawSegment(ctx, 318, 102, 336, 180, 12, fgLimb);
+        // Noga pracująca (przód) na wałku
+        drawSegment(ctx, 212, 118, 286, 144, 16, fgLimb);
+        drawSegment(ctx, 286, 144, 210, 152, 13, fgLimb);
+        // Stopa
+        drawSegment(ctx, 210, 152, 194, 156, 10, '#64748b');
+        // Strefa mięśniowa (obok piszczeli)
+        drawMusclePulse(ctx, 276, 146, 224, 151, 9, pulse);
+        ctx.restore();
+        drawDoubleArrow(ctx, 202, 212, 308, 212, '#38bdf8');
+        labelText = 'Obok kości (piszczeli)';
+        labelColor = '#fda4af';
+
+      } else if (vizType === 'quads') {
+        const dx = waveLong * 32;
+        drawFoamRoller(ctx, 232, 166, 17, waveLong * 1.4);
+        ctx.save();
+        ctx.translate(dx, 0);
+        // Noga tylna (obustronnie)
+        drawSegment(ctx, 262, 138, 164, 148, 15, bgLimb);
+        drawSegment(ctx, 164, 148, 92, 170, 12, bgLimb);
+        // Tułów
+        drawSegment(ctx, 266, 136, 352, 122, 26, shirtCol);
+        drawSegment(ctx, 248, 138, 272, 136, 25, shortsCol);
+        drawHead(ctx, 382, 112, 13);
+        // Podpór na przedramionach
+        drawSegment(ctx, 352, 126, 348, 178, 12, fgLimb);
+        drawSegment(ctx, 348, 178, 390, 180, 10, fgLimb);
+        // Noga przednia
+        drawSegment(ctx, 260, 142, 166, 154, 17, fgLimb);
+        drawSegment(ctx, 166, 154, 94, 178, 13, fgLimb);
+        // Strefa czworogłowego
+        drawMusclePulse(ctx, 248, 146, 180, 154, 10, pulse);
+        ctx.restore();
+        drawDoubleArrow(ctx, 154, 212, 310, 212, '#38bdf8');
+        labelText = 'Rozluźnione uda';
+        labelColor = '#fdba74';
+
+      } else if (vizType === 'single_quad') {
+        const dx = waveMed * 20;
+        drawFoamRoller(ctx, 246, 166, 17, waveMed * 0.9);
+        ctx.save();
+        ctx.translate(dx, 0);
+        // Druga noga odwiedziona w bok (tło)
+        drawSegment(ctx, 258, 140, 206, 176, 14, bgLimb);
+        drawSegment(ctx, 206, 176, 168, 180, 11, bgLimb);
+        // Tułów
+        drawSegment(ctx, 266, 136, 352, 122, 26, shirtCol);
+        drawSegment(ctx, 248, 138, 272, 136, 25, shortsCol);
+        drawHead(ctx, 382, 112, 13);
+        // Przedramię
+        drawSegment(ctx, 352, 126, 348, 178, 12, fgLimb);
+        drawSegment(ctx, 348, 178, 390, 180, 10, fgLimb);
+        // Jedno udo na wałku
+        drawSegment(ctx, 260, 142, 166, 154, 17, fgLimb);
+        drawSegment(ctx, 166, 154, 94, 178, 13, fgLimb);
+        // Strefa zginacza biodra / góry uda
+        drawMusclePulse(ctx, 262, 144, 224, 149, 10, pulse);
+        ctx.restore();
+        drawDoubleArrow(ctx, 194, 212, 298, 212, '#38bdf8');
+        labelText = '~5 cm poniżej pasa';
+        labelColor = '#fdba74';
+
+      } else if (vizType === 'glute') {
+        const dx = waveMed * 18;
+        drawFoamRoller(ctx, 218, 166, 18, waveMed * 0.85);
+        ctx.save();
+        ctx.translate(dx, 0);
+        // Druga noga (tło, blisko kolana)
+        drawSegment(ctx, 224, 142, 294, 116, 15, bgLimb);
+        drawSegment(ctx, 294, 116, 326, 178, 12, bgLimb);
+        // Ręka podporowa z tyłu
+        drawSegment(ctx, 184, 98, 140, 178, 12, fgLimb);
+        // Tułów
+        drawSegment(ctx, 184, 94, 212, 142, 28, shirtCol);
+        drawSegment(ctx, 204, 138, 226, 144, 26, shortsCol);
+        drawHead(ctx, 176, 68, 13);
+        // Noga pierwszoplanowa
+        drawSegment(ctx, 220, 146, 290, 120, 17, fgLimb);
+        drawSegment(ctx, 290, 120, 322, 180, 13, fgLimb);
+        drawSegment(ctx, 322, 180, 344, 180, 10, '#64748b');
+        // Strefa pośladka
+        drawMusclePulse(ctx, 204, 144, 224, 148, 12, pulse);
+        ctx.restore();
+        drawDoubleArrow(ctx, 172, 212, 268, 212, '#38bdf8');
+        labelText = 'Napięte punkty';
+        labelColor = '#fda4af';
+
+      } else if (vizType === 'side_hip' || vizType === 'it_band') {
+        const isShort = vizType === 'side_hip';
+        const dx = isShort ? waveShort * 10 : waveLong * 32;
+        const rollerX = isShort ? 254 : 212;
+        drawFoamRoller(ctx, rollerX, 166, 17, isShort ? waveShort * 0.45 : waveLong * 1.4);
+        ctx.save();
+        ctx.translate(dx, 0);
+        // Dolna noga prosta (pracująca)
+        drawSegment(ctx, 266, 144, 174, 158, 17, fgLimb);
+        drawSegment(ctx, 174, 158, 96, 176, 13, fgLimb);
+        // Tułów bokiem
+        drawSegment(ctx, 270, 140, 350, 114, 26, shirtCol);
+        drawSegment(ctx, 248, 144, 274, 140, 25, shortsCol);
+        drawHead(ctx, 376, 98, 13);
+        // Podpór na przedramieniu
+        drawSegment(ctx, 348, 120, 344, 178, 12, fgLimb);
+        drawSegment(ctx, 344, 178, 384, 180, 10, fgLimb);
+        // Górna noga przełożona do przodu (podporowa)
+        drawSegment(ctx, 258, 142, 214, 124, 14, bgLimb);
+        drawSegment(ctx, 214, 124, 194, 180, 12, bgLimb);
+        // Strefa mięśniowa
+        if (isShort) {
+          drawMusclePulse(ctx, 242, 148, 264, 145, 11, pulse);
+        } else {
+          drawMusclePulse(ctx, 244, 148, 166, 160, 10, pulse);
+        }
+        ctx.restore();
+        if (isShort) {
+          drawDoubleArrow(ctx, 230, 212, 278, 212, '#f59e0b');
+          labelText = 'Krótki ruch ~10 cm';
+          labelColor = '#fbbf24';
+        } else {
+          drawDoubleArrow(ctx, 146, 212, 286, 212, '#38bdf8');
+          labelText = 'Od biodra do kolana';
+          labelColor = '#fdba74';
+        }
+
+      } else if (vizType === 'adductors') {
+        // Widok z góry: mata
+        ctx.fillStyle = '#131c31';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(44, 42, 392, 154, 14);
+        else ctx.rect(44, 42, 392, 154);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wałek ustawiony skośnie pod wewnętrzną stroną uda
+        ctx.save();
+        ctx.translate(274, 128);
+        ctx.rotate(0.28);
+        const cylGrad = ctx.createLinearGradient(-12, 0, 12, 0);
+        cylGrad.addColorStop(0, '#0f766e');
+        cylGrad.addColorStop(0.4, '#5eead4');
+        cylGrad.addColorStop(1, '#0f766e');
+        ctx.fillStyle = cylGrad;
+        ctx.strokeStyle = '#99f6e4';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-12, -32, 24, 64, 9);
+        else ctx.rect(-12, -32, 24, 64);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        const dx = waveMed * 16;
+        const dy = -waveMed * 4;
+        ctx.save();
+        ctx.translate(dx, dy);
+        // Noga tylna prosta (tło)
+        drawSegment(ctx, 166, 142, 148, 192, 15, bgLimb);
+        // Ręce z przodu
+        drawSegment(ctx, 150, 92, 128, 78, 10, fgLimb);
+        drawSegment(ctx, 186, 92, 208, 78, 10, fgLimb);
+        // Tułów
+        drawSegment(ctx, 168, 86, 168, 134, 34, shirtCol);
+        drawSegment(ctx, 168, 132, 168, 146, 32, shortsCol);
+        drawHead(ctx, 168, 66, 13);
+        // Noga pracująca odwiedziona w bok z PROSTYM kolanem
+        drawSegment(ctx, 184, 142, 352, 108, 16, fgLimb);
+        // Strefa przywodzicieli
+        drawMusclePulse(ctx, 214, 136, 304, 118, 10, pulse);
+        ctx.restore();
+
+        drawDoubleArrow(ctx, 222, 178, 322, 158, '#38bdf8');
+        labelText = 'Proste kolano';
+        labelColor = '#fda4af';
+
+      } else {
+        // hip9090
+        // Cykl 7 s: 0..15% dół, 25..78% trzymanie w górze, 90..100% dół
+        const cycle = (t % 7.0) / 7.0;
+        let liftFactor = 0;
+        if (cycle >= 0.15 && cycle < 0.28) {
+          liftFactor = (cycle - 0.15) / 0.13;
+        } else if (cycle >= 0.28 && cycle <= 0.78) {
+          liftFactor = 1;
+        } else if (cycle > 0.78 && cycle < 0.90) {
+          liftFactor = 1 - (cycle - 0.78) / 0.12;
+        }
+        const liftAngle = -liftFactor * 0.52; // ~30 stopni w górę
+
+        // Przednia noga w 90° (tło)
+        drawSegment(ctx, 222, 150, 176, 176, 14, bgLimb);
+        drawSegment(ctx, 176, 176, 220, 180, 12, bgLimb);
+        // Łokieć podporowy na ziemi
+        drawSegment(ctx, 148, 102, 126, 178, 12, fgLimb);
+        drawSegment(ctx, 126, 178, 156, 180, 10, fgLimb);
+        // Tułów pochylony
+        drawSegment(ctx, 150, 96, 218, 140, 28, shirtCol);
+        drawSegment(ctx, 206, 138, 230, 146, 26, shortsCol);
+        drawHead(ctx, 138, 72, 13);
+        // Ręka blokująca miednicę
+        drawSegment(ctx, 166, 102, 218, 134, 9, '#38bdf8');
+        // Udo pracujące (kolano wbite w ziemię)
+        drawSegment(ctx, 224, 148, 294, 176, 17, fgLimb);
+        // Strefa rotatora biodra
+        drawMusclePulse(ctx, 218, 144, 234, 150, 11, pulse);
+
+        // Podudzie i pięta unoszące się wokół osi kolana (294, 176)
+        ctx.save();
+        ctx.translate(294, 176);
+        ctx.rotate(liftAngle);
+        drawSegment(ctx, 0, 0, 82, 0, 14, '#10b981');
+        // Stopa (pięta prowadzi w górę)
+        drawSegment(ctx, 82, 0, 92, -18, 11, '#34d399');
+        ctx.restore();
+
+        // Punkt osi w kolanie (wbite w ziemię)
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(294, 176, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Strzałka docisku kolana w ziemię
+        drawDoubleArrow(ctx, 294, 138, 294, 164, '#f59e0b');
+
+        // Łuk kierunku unoszenia pięty
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(294, 176, 98, -0.58, -0.05);
+        ctx.stroke();
+
+        labelText = 'Kolano w ziemię • Pięta w górę (5 s)';
+        labelColor = '#34d399';
+      }
+
+      ctx.restore(); // Koniec odbicia lustrzanego
+
+      // 3. Etykieta tekstowa ZAWSZE nieodbita i czytelna (na dole lub górze)
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      drawPillLabel(ctx, baseW / 2, 24, labelText, labelColor);
+      ctx.restore();
+    }
+
+    function startCanvasAnimationLoop() {
+      function tick(now) {
+        if (!state.vizLastFrame) state.vizLastFrame = now;
+        const dt = Math.min(0.05, (now - state.vizLastFrame) / 1000);
+        state.vizLastFrame = now;
+
+        if (!state.vizPaused) {
+          state.vizTime += dt;
+        }
+
+        const ex = EXERCISES[state.currentIndex];
+        if (state.activeTab === 'training' && !state.customVideos[ex.id]) {
+          const mainCanvas = document.getElementById('viz-canvas');
+          if (mainCanvas) {
+            drawExerciseCanvas(mainCanvas, ex.viz, ex.side, state.vizTime);
+          }
+        }
+
+        if (state.zoomOpen) {
+          const zoomCanvas = document.getElementById('viz-zoom-canvas');
+          if (zoomCanvas) {
+            drawExerciseCanvas(zoomCanvas, ex.viz, ex.side, state.vizTime);
+          }
+        }
+
+        if (state.activeTab === 'list') {
+          document.querySelectorAll('details[open] .thumb-canvas').forEach(tc => {
+            const idx = Number(tc.dataset.exIndex);
+            const item = EXERCISES[idx];
+            if (item) drawExerciseCanvas(tc, item.viz, item.side, state.vizTime);
+          });
+        }
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ===================================================================== */
+    /* AKTUALIZACJA INTERFEJSU (NAGŁÓWEK, TRENING, LISTA, HISTORIA)          */
+    /* ===================================================================== */
     function updateHeaderStats() {
       const doneCount = getTodayDoneSet().size;
       const pct = Math.round((doneCount / EXERCISES.length) * 100);
@@ -1216,12 +1475,8 @@
       document.getElementById('header-streak').textContent = `🔥 ${streak} ${streak === 1 ? 'dzień' : 'dni'}`;
     }
 
-    /**
-     * RENDEROWANIE WIZUALIZACJI W ZAKŁADCE TRENING
-     */
-    function renderVisualization(ex) {
-      const panel = document.getElementById('viz-panel');
-      const svgContainer = document.getElementById('viz-svg-container');
+    function renderVisualizationControls(ex) {
+      const canvasEl = document.getElementById('viz-canvas');
       const videoEl = document.getElementById('viz-custom-video');
       const sidePill = document.getElementById('viz-side-pill');
       const pauseBtn = document.getElementById('btn-viz-pause');
@@ -1232,7 +1487,7 @@
 
       const customUrl = state.customVideos[ex.id];
       if (customUrl) {
-        svgContainer.classList.add('hidden');
+        canvasEl.classList.add('hidden');
         videoEl.classList.remove('hidden');
         clearBtn.classList.remove('hidden');
         pauseBtn.classList.add('hidden');
@@ -1245,17 +1500,13 @@
         videoEl.classList.add('hidden');
         clearBtn.classList.add('hidden');
         pauseBtn.classList.remove('hidden');
-        svgContainer.classList.remove('hidden');
-        svgContainer.innerHTML = getExerciseSVG(ex.viz, ex.side, 'svg-main');
+        canvasEl.classList.remove('hidden');
+        drawExerciseCanvas(canvasEl, ex.viz, ex.side, state.vizTime);
       }
 
-      panel.classList.toggle('viz-paused', state.vizPaused);
       pauseBtn.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
     }
 
-    /**
-     * RENDEROWANIE AKTYWNEGO ĆWICZENIA (ZAKŁADKA TRENING)
-     */
     function renderTraining() {
       const ex = EXERCISES[state.currentIndex];
       const isDone = getTodayDoneSet().has(ex.id);
@@ -1270,12 +1521,12 @@
 
       document.getElementById('tr-done-pill').classList.toggle('hidden', !isDone);
 
-      renderVisualization(ex);
+      renderVisualizationControls(ex);
 
       const panelRoll = document.getElementById('panel-roll');
       const panelHold = document.getElementById('panel-hold');
 
-      if (ex.type === 'roll') {
+      if (ex.mode === 'roll') {
         panelRoll.classList.remove('hidden');
         panelHold.classList.add('hidden');
         updateRollUI();
@@ -1307,9 +1558,11 @@
       state.holdRep = 0;
       state.holdPhase = 'idle';
       state.holdTimeLeft = 5.0;
-      state.camHoldCount = 0;
+      state.holdLastSpokenSec = null;
       state.camRollAnchorX = null;
       state.camRollDir = 0;
+      state.camHoldActiveStart = null;
+      state.camHoldCooldown = false;
       renderTraining();
     }
 
@@ -1324,9 +1577,9 @@
       renderHistory();
     }
 
-    /**
-     * LOGIKA WAŁKA (LICZNIK + AUTO-TEMPO)
-     */
+    /* ===================================================================== */
+    /* LOGIKA WAŁKA (LICZNIK + AUTO-TEMPO)                                   */
+    /* ===================================================================== */
     function updateRollUI() {
       const ex = EXERCISES[state.currentIndex];
       const target = ex.target || 20;
@@ -1337,7 +1590,7 @@
 
     function incrementRoll(fromAutoOrCam = false) {
       const ex = EXERCISES[state.currentIndex];
-      if (ex.type !== 'roll') return;
+      if (ex.mode !== 'roll') return;
       const target = ex.target || 20;
       if (state.rollCount >= target) return;
 
@@ -1409,14 +1662,12 @@
       }, 1000);
     }
 
-    /**
-     * LOGIKA STOPERA 90/90 (8 × 5 s)
-     */
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
-
+    /* ===================================================================== */
+    /* LOGIKA STOPERA 90/90 (8 × 5 s, 3 s PRZERWY, GŁOSOWE 5-4-3-2-1)        */
+    /* ===================================================================== */
     function updateHoldUI() {
       const ex = EXERCISES[state.currentIndex];
-      const sets = ex.sets || 8;
+      const sets = ex.target || 8;
       const holdSec = ex.holdSec || 5;
 
       document.getElementById('hold-rep-badge').textContent = `Seria ${state.holdRep} / ${sets}`;
@@ -1441,7 +1692,7 @@
         phaseEl.textContent = 'OPUŚĆ / PRZERWA';
         phaseEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-widest text-sky-400 mb-1';
         ringEl.setAttribute('stroke', '#38bdf8');
-        totalPhaseSec = state.holdRestSec;
+        totalPhaseSec = 3;
       } else if (state.holdPhase === 'done') {
         phaseEl.textContent = 'UKOŃCZONO!';
         phaseEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400 mb-1';
@@ -1454,7 +1705,6 @@
 
       const ratio = state.holdPhase === 'idle' ? 1 : Math.max(0, Math.min(1, state.holdTimeLeft / totalPhaseSec));
       ringEl.setAttribute('stroke-dashoffset', (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2));
-
       startBtn.textContent = state.holdRunning ? '⏸ Pauza' : '▶ Start 8 × 5 s';
     }
 
@@ -1473,7 +1723,7 @@
         return;
       }
       const ex = EXERCISES[state.currentIndex];
-      const sets = ex.sets || 8;
+      const sets = ex.target || 8;
       const holdSec = ex.holdSec || 5;
 
       requestWakeLock();
@@ -1481,9 +1731,11 @@
         state.holdRep = 0;
         state.holdPhase = 'prep';
         state.holdTimeLeft = 3.0;
+        state.holdLastSpokenSec = null;
         playBeep(440, 0.1);
-        speak('Przygotuj pozycję. Kolano w ziemię.');
+        speak('Przygotuj się. Kolano w ziemię.');
       }
+
       state.holdRunning = true;
       updateHoldUI();
 
@@ -1494,25 +1746,36 @@
         lastTick = now;
         state.holdTimeLeft -= dt;
 
+        // Odliczanie głosowe 5, 4, 3, 2, 1 w trakcie trzymania
+        if (state.holdPhase === 'hold' && state.holdTimeLeft > 0) {
+          const secCeil = Math.ceil(state.holdTimeLeft);
+          if (secCeil !== state.holdLastSpokenSec && secCeil >= 1 && secCeil <= 4) {
+            state.holdLastSpokenSec = secCeil;
+            speak(String(secCeil));
+          }
+        }
+
         if (state.holdTimeLeft <= 0) {
           if (state.holdPhase === 'prep' || state.holdPhase === 'rest') {
             state.holdRep++;
             state.holdPhase = 'hold';
             state.holdTimeLeft = holdSec;
+            state.holdLastSpokenSec = holdSec;
             playBeep(760, 0.15, 'triangle', 0.2);
-            speak(`Seria ${state.holdRep}. Trzymaj!`);
+            speak(`Trzymaj! ${holdSec}`);
           } else if (state.holdPhase === 'hold') {
             if (state.holdRep >= sets) {
               state.holdPhase = 'done';
               state.holdTimeLeft = 0;
               stopHoldTimer();
               playBeep(960, 0.3, 'triangle', 0.22);
-              speak('Koniec ćwiczenia! Świetna robota.');
+              speak('Opuść. Koniec ćwiczenia! Świetna robota.');
               toggleDone(ex.id, true);
               return;
             } else {
               state.holdPhase = 'rest';
-              state.holdTimeLeft = state.holdRestSec;
+              state.holdTimeLeft = 3.0;
+              state.holdLastSpokenSec = null;
               playBeep(480, 0.14);
               speak('Opuść.');
             }
@@ -1522,9 +1785,9 @@
       }, 100);
     }
 
-    /**
-     * ZAKŁADKA 2: LISTA (15) Z MINIATURAMI SVG
-     */
+    /* ===================================================================== */
+    /* ZAKŁADKA 2: LISTA (15) Z PODGLĄDEM CANVAS                             */
+    /* ===================================================================== */
     function renderChecklist() {
       const container = document.getElementById('checklist-container');
       container.innerHTML = '';
@@ -1547,11 +1810,11 @@
         EXERCISES.forEach((ex, idx) => {
           if (ex.section !== secName) return;
           const isDone = doneSet.has(ex.id);
-          const dose = ex.type === 'roll' ? '20 powtórzeń' : '8 × 5 sekund';
+          const dose = ex.mode === 'roll' ? '20 powtórzeń' : '8 × 5 sekund';
 
           const card = document.createElement('div');
           card.className = `rounded-2xl border p-3.5 transition ${
-            isDone ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-cardbg border-slate-700/80'
+            isDone ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-cardbg border-slate-800'
           }`;
 
           card.innerHTML = `
@@ -1568,14 +1831,14 @@
                 <div class="text-xs text-slate-400 mt-0.5">${dose}</div>
                 <details class="mt-2 group">
                   <summary class="text-xs font-semibold text-sky-400 cursor-pointer select-none list-none flex items-center gap-1">
-                    <span>Podgląd SVG i wskazówka techniczna</span>
+                    <span>Podgląd animacji i wskazówka</span>
                     <span class="group-open:rotate-180 transition-transform">▾</span>
                   </summary>
                   <div class="mt-2 space-y-2">
-                    <div class="rounded-xl border border-slate-800 viz-grid-bg overflow-hidden p-1 min-h-[150px]">
-                      ${getExerciseSVG(ex.viz, ex.side, 'svg-thumb')}
+                    <div class="rounded-xl border border-slate-800 bg-[#080f1d] overflow-hidden">
+                      <canvas class="thumb-canvas" data-ex-index="${idx}"></canvas>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-300 bg-slate-900/70 rounded-lg p-2.5 border border-slate-800 leading-relaxed">
+                    <p class="text-xs sm:text-sm text-slate-200 bg-deepbg/80 rounded-lg p-2.5 border border-slate-800 leading-relaxed">
                       ${ex.tip}
                     </p>
                   </div>
@@ -1604,14 +1867,16 @@
       });
     }
 
-    /**
-     * ZAKŁADKA 4: HISTORIA (14 DNI)
-     */
+    /* ===================================================================== */
+    /* ZAKŁADKA 4: HISTORIA (14 DNI + PROCENTY)                              */
+    /* ===================================================================== */
     function renderHistory() {
       const streak = calculateStreak();
       document.getElementById('hist-streak').textContent = `${streak} ${streak === 1 ? 'dzień' : 'dni'}`;
 
-      const totalCompletedDays = Object.values(state.history).filter(arr => Array.isArray(arr) && arr.length >= EXERCISES.length).length;
+      const totalCompletedDays = Object.values(state.history).filter(
+        arr => Array.isArray(arr) && arr.length >= EXERCISES.length
+      ).length;
       document.getElementById('hist-total').textContent = totalCompletedDays;
 
       const grid = document.getElementById('history-grid');
@@ -1625,11 +1890,12 @@
         d.setDate(today.getDate() - i);
         const key = getDateKey(d);
         const count = (state.history[key] || []).length;
+        const pct = Math.round((count / EXERCISES.length) * 100);
         const isFull = count >= EXERCISES.length;
         const isPartial = count > 0 && !isFull;
         const isToday = i === 0;
 
-        let cardStyle = 'bg-slate-900/70 border-slate-800 text-slate-400';
+        let cardStyle = 'bg-deepbg/80 border-slate-800 text-slate-400';
         if (isFull) cardStyle = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300';
         else if (isPartial) cardStyle = 'bg-amber-500/15 border-amber-500/40 text-amber-300';
 
@@ -1637,17 +1903,19 @@
         tile.className = `rounded-xl border p-2.5 flex sm:flex-col items-center justify-between sm:justify-center text-center gap-1 ${cardStyle} ${isToday ? 'ring-2 ring-sky-400/60' : ''}`;
         tile.innerHTML = `
           <div class="text-[11px] font-bold uppercase opacity-80">${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}</div>
-          <div class="text-sm sm:text-base font-black tabular-nums">${count}/${EXERCISES.length}</div>
+          <div class="text-sm sm:text-base font-black tabular-nums">${pct}%</div>
+          <div class="text-[10px] opacity-75">${count}/${EXERCISES.length}</div>
         `;
         grid.appendChild(tile);
       }
     }
 
-    /**
-     * ZAKŁADKA 3: KAMERA AI (MEDIAPIPE POSE LANDMARKER)
-     */
+    /* ===================================================================== */
+    /* ZAKŁADKA 3: KAMERA AI (MEDIAPIPE POSE LANDMARKER)                     */
+    /* ===================================================================== */
     function syncCameraSelect() {
       const select = document.getElementById('cam-ex-select');
+      if (!select) return;
       if (select.options.length === 0) {
         EXERCISES.forEach((ex, idx) => {
           const opt = document.createElement('option');
@@ -1662,6 +1930,12 @@
       document.getElementById('cam-thresh-slider').value = ex.camThreshold;
       document.getElementById('cam-thresh-val').textContent = ex.camThreshold.toFixed(3);
       updateCamHud();
+    }
+
+    function updateCameraSecurityBanner() {
+      const warnEl = document.getElementById('cam-secure-warning');
+      if (!warnEl) return;
+      warnEl.classList.toggle('hidden', window.isSecureContext === true);
     }
 
     function showCamMessage(text, type = 'info') {
@@ -1683,11 +1957,20 @@
     function updateCamHud(statusText = null) {
       const ex = EXERCISES[state.currentIndex];
       const labelEl = document.getElementById('cam-hud-label');
-    function updateCameraSecurityBanner() {
-      const warnEl = document.getElementById('cam-secure-warning');
-      if (!warnEl) return;
-      const isSecure = window.isSecureContext === true;
-      warnEl.classList.toggle('hidden', isSecure);
+      const valEl = document.getElementById('cam-hud-value');
+      const stateEl = document.getElementById('cam-hud-state');
+      if (!labelEl || !valEl || !stateEl) return;
+
+      if (ex.mode === 'roll') {
+        labelEl.textContent = 'Powtórzenia';
+        valEl.textContent = `${state.rollCount} / ${ex.target}`;
+      } else {
+        labelEl.textContent = 'Serie 90/90 (5 s)';
+        valEl.textContent = `${state.holdRep} / ${ex.target}`;
+      }
+      if (statusText !== null) {
+        stateEl.textContent = statusText;
+      }
     }
 
     async function startCameraAI() {
@@ -1696,7 +1979,7 @@
       updateCameraSecurityBanner();
 
       if (!window.isSecureContext) {
-        showCamMessage('Przeglądarka blokuje kamerę na niezabezpieczonym połączeniu. Uruchom aplikację przez HTTPS (np. Tailscale Serve lub lokalny serwer z certyfikatem).', 'error');
+        showCamMessage('Przeglądarka blokuje kamerę na niezabezpieczonym połączeniu. Otwórz aplikację przez HTTPS (GitHub Pages).', 'error');
         return;
       }
 
@@ -1710,7 +1993,7 @@
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Przeglądarka nie obsługuje kamery (wymagane HTTPS lub localhost).');
+          throw new Error('Przeglądarka nie obsługuje dostępu do kamery.');
         }
 
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -1850,13 +2133,13 @@
     function processPoseStateMachine(lm) {
       const ex = EXERCISES[state.currentIndex];
       const thresh = state.camThreshold;
-      const isLeft = ex.side === 'LEWA';
-      const hip = isLeft ? lm[23] : lm[24];
-      const knee = isLeft ? lm[25] : lm[26];
-      const heel = isLeft ? (lm[29] || lm[27]) : (lm[30] || lm[28]);
+      const left = isLeftSide(ex.side);
+      const hip = left ? lm[23] : lm[24];
+      const knee = left ? lm[25] : lm[26];
+      const heel = left ? (lm[29] || lm[27]) : (lm[30] || lm[28]);
       if (!hip || !knee || !heel) return;
 
-      if (ex.type === 'roll') {
+      if (ex.mode === 'roll') {
         const currentX = (hip.x + knee.x) / 2;
         if (state.camRollAnchorX === null) {
           state.camRollAnchorX = currentX;
@@ -1902,15 +2185,16 @@
             speak('Trzymaj');
           }
           const elapsed = (performance.now() - state.camHoldActiveStart) / 1000;
-          const left = Math.max(0, 5.0 - elapsed);
-          updateCamHud(`TRZYMAJ: ${left.toFixed(1)} s`);
+          const leftSec = Math.max(0, 5.0 - elapsed);
+          updateCamHud(`TRZYMAJ: ${leftSec.toFixed(1)} s`);
           if (elapsed >= 5.0) {
-            state.camHoldCount++;
+            state.holdRep++;
             state.camHoldActiveStart = null;
             state.camHoldCooldown = true;
+            updateHoldUI();
             playBeep(960, 0.25, 'triangle', 0.22);
-            speak(`Opuść! Seria ${state.camHoldCount}`);
-            if (state.camHoldCount >= (ex.sets || 8)) {
+            speak(`Opuść! Seria ${state.holdRep}`);
+            if (state.holdRep >= (ex.target || 8)) {
               toggleDone(ex.id, true);
               speak('Koniec ćwiczenia!');
             }
@@ -1924,9 +2208,9 @@
       }
     }
 
-    /**
-     * PRZEŁĄCZANIE ZAKŁADEK
-     */
+    /* ===================================================================== */
+    /* PRZEŁĄCZANIE ZAKŁADEK                                                 */
+    /* ===================================================================== */
     function switchTab(tabName) {
       state.activeTab = tabName;
       ['training', 'list', 'camera', 'history'].forEach(t => {
@@ -1947,10 +2231,10 @@
       if (tabName === 'training') renderTraining();
     }
 
-    /**
-     * INICJALIZACJA ZDARZEŃ PO ZAŁADOWANIU STRONY
-     */
-    document.addEventListener('DOMContentLoaded', () => {
+    /* ===================================================================== */
+    /* INICJALIZACJA APLIKACJI                                               */
+    /* ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
       loadHistory();
       updateHeaderStats();
 
@@ -1959,12 +2243,12 @@
       const firstTodo = EXERCISES.findIndex(ex => !doneToday.has(ex.id));
       state.currentIndex = firstTodo >= 0 ? firstTodo : 0;
 
-      // Dolna nawigacja
+      // Nawigacja dolna
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Przełącznik dźwięku / lektora
+      // Dźwięk / Lektor
       document.getElementById('btn-toggle-audio').addEventListener('click', () => {
         state.audioEnabled = !state.audioEnabled;
         document.getElementById('audio-icon').textContent = state.audioEnabled ? '🔊' : '🔇';
@@ -1972,7 +2256,7 @@
         if (state.audioEnabled) playBeep(660, 0.08);
       });
 
-      // Przełącznik Screen Wake Lock + automatyczne odnawianie po powrocie do karty
+      // Screen Wake Lock
       updateWakeLockUI();
       document.getElementById('btn-toggle-wakelock').addEventListener('click', toggleWakeLock);
       document.addEventListener('visibilitychange', () => {
@@ -1981,16 +2265,13 @@
         }
       });
 
-      // Sprawdź bezpieczny kontekst na starcie
-      updateCameraSecurityBanner();
-
       // Czytanie wskazówki
       document.getElementById('btn-read-tip').addEventListener('click', () => {
         const ex = EXERCISES[state.currentIndex];
         speak(`${ex.name}. ${ex.tip}`);
       });
 
-      // Licznik wałka
+      // Wałek: +1 / -1 / Reset / Auto-tempo
       document.getElementById('btn-roll-plus').addEventListener('click', () => incrementRoll(false));
       document.getElementById('btn-roll-minus').addEventListener('click', () => {
         if (state.rollCount > 0) {
@@ -2005,25 +2286,33 @@
         updateRollUI();
         updateCamHud();
       });
-
       document.getElementById('roll-tempo-slider').addEventListener('input', (e) => {
         state.rollTempo = parseFloat(e.target.value);
         document.getElementById('roll-tempo-val').textContent = `${state.rollTempo.toFixed(1)} s / powt.`;
       });
       document.getElementById('btn-roll-auto').addEventListener('click', toggleAutoRoll);
 
-      // Stoper 90/90
+      // 90/90: Start / Reset / Ręczne +1
       document.getElementById('btn-hold-start').addEventListener('click', toggleHoldTimer);
       document.getElementById('btn-hold-reset').addEventListener('click', () => {
         stopHoldTimer();
         state.holdRep = 0;
         state.holdPhase = 'idle';
         state.holdTimeLeft = 5.0;
+        state.holdLastSpokenSec = null;
         updateHoldUI();
       });
-      document.getElementById('hold-rest-slider').addEventListener('input', (e) => {
-        state.holdRestSec = parseInt(e.target.value, 10);
-        document.getElementById('hold-rest-val').textContent = `${state.holdRestSec} s`;
+      document.getElementById('btn-hold-manual-plus').addEventListener('click', () => {
+        const ex = EXERCISES[state.currentIndex];
+        if (state.holdRep < (ex.target || 8)) {
+          state.holdRep++;
+          playBeep(620, 0.08);
+          updateHoldUI();
+          if (state.holdRep >= (ex.target || 8)) {
+            toggleDone(ex.id, true);
+            speak('Koniec ćwiczenia!');
+          }
+        }
       });
 
       // Nawigacja między ćwiczeniami
@@ -2044,36 +2333,37 @@
       // Wizualizacja: Pauza, Powiększenie, Wideo
       document.getElementById('btn-viz-pause').addEventListener('click', () => {
         state.vizPaused = !state.vizPaused;
-        renderVisualization(EXERCISES[state.currentIndex]);
+        renderVisualizationControls(EXERCISES[state.currentIndex]);
       });
 
       const zoomModal = document.getElementById('viz-zoom-modal');
-      const zoomStage = document.getElementById('viz-zoom-stage');
       const zoomPauseBtn = document.getElementById('btn-viz-zoom-pause');
 
-      function openZoomModal() {
+      document.getElementById('btn-viz-zoom').addEventListener('click', () => {
         const ex = EXERCISES[state.currentIndex];
         const sideEl = document.getElementById('viz-zoom-side');
         sideEl.textContent = ex.side;
         sideEl.className = `px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase ${getSideBadgeClasses(ex.side)}`;
         document.getElementById('viz-zoom-title').textContent = ex.name;
         document.getElementById('viz-zoom-tip').textContent = ex.tip;
-        zoomStage.innerHTML = getExerciseSVG(ex.viz, ex.side, 'svg-zoom');
-        zoomStage.classList.toggle('viz-paused', state.vizPaused);
         zoomPauseBtn.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
+        state.zoomOpen = true;
         zoomModal.classList.remove('hidden');
-      }
+      });
 
-      document.getElementById('btn-viz-zoom').addEventListener('click', openZoomModal);
       zoomPauseBtn.addEventListener('click', () => {
         state.vizPaused = !state.vizPaused;
-        renderVisualization(EXERCISES[state.currentIndex]);
-        zoomStage.classList.toggle('viz-paused', state.vizPaused);
+        renderVisualizationControls(EXERCISES[state.currentIndex]);
         zoomPauseBtn.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
       });
-      document.getElementById('btn-viz-zoom-close').addEventListener('click', () => zoomModal.classList.add('hidden'));
+
+      function closeZoomModal() {
+        state.zoomOpen = false;
+        zoomModal.classList.add('hidden');
+      }
+      document.getElementById('btn-viz-zoom-close').addEventListener('click', closeZoomModal);
       zoomModal.addEventListener('click', (e) => {
-        if (e.target === zoomModal) zoomModal.classList.add('hidden');
+        if (e.target === zoomModal) closeZoomModal();
       });
 
       const videoInput = document.getElementById('viz-video-input');
@@ -2082,12 +2372,10 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const ex = EXERCISES[state.currentIndex];
-        if (state.customVideos[ex.id]) {
-          URL.revokeObjectURL(state.customVideos[ex.id]);
-        }
+        if (state.customVideos[ex.id]) URL.revokeObjectURL(state.customVideos[ex.id]);
         state.customVideos[ex.id] = URL.createObjectURL(file);
         videoInput.value = '';
-        renderVisualization(ex);
+        renderVisualizationControls(ex);
       });
       document.getElementById('btn-viz-clear-video').addEventListener('click', () => {
         const ex = EXERCISES[state.currentIndex];
@@ -2095,7 +2383,7 @@
           URL.revokeObjectURL(state.customVideos[ex.id]);
           delete state.customVideos[ex.id];
         }
-        renderVisualization(ex);
+        renderVisualizationControls(ex);
       });
 
       // Modal resetu dnia
@@ -2111,6 +2399,7 @@
       });
 
       // Kamera AI
+      updateCameraSecurityBanner();
       document.getElementById('cam-ex-select').addEventListener('change', (e) => {
         selectExercise(Number(e.target.value));
       });
@@ -2121,8 +2410,9 @@
       document.getElementById('btn-cam-start').addEventListener('click', startCameraAI);
       document.getElementById('btn-cam-stop').addEventListener('click', stopCameraAI);
 
-      // Start na zakładce Trening
+      // Start aplikacji i pętli animacji Canvas
       switchTab('training');
+      startCanvasAnimationLoop();
     });
   </script>
 </body>

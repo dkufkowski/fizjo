@@ -55,12 +55,15 @@
 
     /* Gwarantowana wysokość kontenerów ilustracji 3D */
     #viz-stage {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
       height: 180px;
       background: #080f1d;
+      cursor: pointer;
     }
     @media (min-width: 640px) {
       #viz-stage {
@@ -68,17 +71,39 @@
       }
     }
     #viz-zoom-stage {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
       height: 260px;
       background: #080f1d;
+      cursor: pointer;
     }
     @media (min-width: 640px) {
       #viz-zoom-stage {
         height: 420px;
       }
+    }
+    .viz-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.2s ease;
+    }
+    .viz-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.30s ease-in-out;
+      pointer-events: none;
+    }
+    .viz-frame.is-active {
+      opacity: 1;
     }
   </style>
 </head>
@@ -182,14 +207,21 @@
       <!-- PANEL WIZUALIZACJI 3D / WŁASNE WIDEO -->
       <div class="relative w-full rounded-2xl border border-slate-800 bg-[#080f1d] overflow-hidden shadow-lg">
         <!-- Plakietka strony w lewym górnym rogu -->
-        <div class="absolute top-2 left-2 z-10 pointer-events-none">
+        <div class="absolute top-2 left-2 z-10 pointer-events-none flex items-center gap-1.5 flex-wrap max-w-[56%]">
           <span id="viz-side-pill" class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow">
             PRAWA
+          </span>
+          <span id="viz-phase-pill" class="hidden px-2 py-0.5 rounded-full bg-deepbg/90 border border-slate-700/80 text-[10px] font-bold text-slate-200 shadow whitespace-nowrap">
+            ●○○ Start
           </span>
         </div>
 
         <!-- Przyciski sterowania w prawym górnym rogu -->
         <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+          <button id="btn-viz-pause" type="button" title="Pauza / odtwórz animację"
+            class="hidden px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-amber-300 active:scale-95 transition">
+            ⏸
+          </button>
           <button id="btn-viz-zoom" type="button" title="Powiększ ilustrację"
             class="px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 active:scale-95 transition">
             ⛶ Powiększ
@@ -205,9 +237,13 @@
           <input id="viz-video-input" type="file" accept="video/*,.mov,.mp4,.webm" class="hidden" />
         </div>
 
-        <!-- Główna ilustracja 3D (odbijana lustrzanie dla LEWA bez odbijania etykiet) -->
+        <!-- Główna ilustracja / animacja 3-klatkowa 3D (odbijana lustrzanie dla LEWA bez odbijania etykiet) -->
         <div id="viz-stage">
-          <img id="viz-img" alt="Ilustracja ćwiczenia" class="w-full h-full object-contain transition-transform duration-200" />
+          <div id="viz-img-wrap" class="viz-img-wrap">
+            <img id="viz-img-0" alt="Ilustracja ćwiczenia – start" class="viz-frame is-active" />
+            <img id="viz-img-1" alt="Ilustracja ćwiczenia – środek" class="viz-frame" />
+            <img id="viz-img-2" alt="Ilustracja ćwiczenia – koniec" class="viz-frame" />
+          </div>
         </div>
 
         <!-- Etykieta zakresu ruchu (nigdy nieodbita) -->
@@ -689,6 +725,10 @@
           <h3 id="viz-zoom-title" class="text-sm sm:text-base font-extrabold text-white truncate">Podgląd ćwiczenia</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-viz-zoom-pause" type="button"
+            class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 transition">
+            ⏸ Pauza
+          </button>
           <button id="btn-viz-zoom-close" type="button"
             class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 transition">
             ✕ Zamknij
@@ -696,8 +736,17 @@
         </div>
       </div>
       <div class="relative w-full bg-[#080f1d]">
+        <div class="pointer-events-none absolute top-2.5 left-3 z-10">
+          <span id="viz-zoom-phase-pill" class="hidden px-2.5 py-0.5 rounded-full bg-deepbg/90 border border-slate-700/80 text-xs font-bold text-slate-200 shadow">
+            ●○○ Start
+          </span>
+        </div>
         <div id="viz-zoom-stage">
-          <img id="viz-zoom-img" alt="Powiększona ilustracja ćwiczenia" class="w-full h-full object-contain transition-transform duration-200" />
+          <div id="viz-zoom-wrap" class="viz-img-wrap">
+            <img id="viz-zoom-img-0" alt="Powiększona ilustracja – start" class="viz-frame is-active" />
+            <img id="viz-zoom-img-1" alt="Powiększona ilustracja – środek" class="viz-frame" />
+            <img id="viz-zoom-img-2" alt="Powiększona ilustracja – koniec" class="viz-frame" />
+          </div>
         </div>
         <div class="pointer-events-none absolute bottom-2 inset-x-0 flex justify-center px-3">
           <span id="viz-zoom-caption" class="px-3 py-1 rounded-full bg-deepbg/90 border border-sky-400/50 text-xs font-extrabold text-sky-300 shadow"></span>
@@ -893,9 +942,16 @@
       wakeLock: null,
       wakeLockWanted: false,
 
-      // Wizualizacja 3D / Wideo
+      // Wizualizacja / animacja 3-klatkowa 3D / Wideo
       zoomOpen: false,
       customVideos: {},
+      vizPaused: false,
+      vizFrame: 0,
+      vizStepIdx: 0,
+      vizTimer: null,
+      vizHoldStepTimer: null,
+      vizLastHoldPhase: null,
+      vizCurrentKey: null,
 
       // Wałek (1–13) + konfigurowalne dawkowanie
       rollCount: 0,
@@ -1335,26 +1391,198 @@
       }
     }
 
+    // Liczba zweryfikowanych klatek animacji 3D dla każdego typu wizualizacji
+    const VIZ_FRAME_COUNTS = {
+      hip9090: 3,
+      calf: 3,
+      single_quad: 3,
+      quads: 1,
+      glute: 1,
+      side_hip: 1,
+      it_band: 1,
+      adductors: 1
+    };
+
+    function getVizFrameCount(vizType) {
+      return VIZ_FRAME_COUNTS[vizType] || 1;
+    }
+
+    function getExerciseFrameUrl(vizType, idx) {
+      return getVizFrameCount(vizType) > 1
+        ? `assets/ex_${vizType}_${idx}.webp`
+        : `assets/ex_${vizType}.webp`;
+    }
+
+    function getExerciseFrameFallbackUrl(vizType, idx) {
+      return getVizFrameCount(vizType) > 1
+        ? `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}_${idx}.webp`
+        : `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
+    }
+
     function getExerciseImageUrl(vizType) {
-      return `assets/ex_${vizType}.webp`;
+      return getExerciseFrameUrl(vizType, 0);
     }
 
     function getExerciseImageFallbackUrl(vizType) {
-      return `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
+      return getExerciseFrameFallbackUrl(vizType, 0);
     }
 
-    function setExerciseImg(imgEl, vizType) {
-      if (!imgEl) return;
-      if (imgEl.dataset.viz === vizType) return;
-      imgEl.dataset.viz = vizType;
-      imgEl.dataset.fb = '';
-      imgEl.onerror = () => {
-        if (!imgEl.dataset.fb) {
-          imgEl.dataset.fb = '1';
-          imgEl.src = getExerciseImageFallbackUrl(vizType);
+    function getVizPhaseLabel(vizType, frameIdx) {
+      if (vizType === 'hip9090') {
+        return ['●○○ Pozycja 90/90', '○●○ Unoszenie', '○○● Trzymaj piętę'][frameIdx] || '●○○ Pozycja 90/90';
+      }
+      return ['●○○ Start', '○●○ Środek', '○○● Zakres'][frameIdx] || '●○○ Start';
+    }
+
+    function loadVizFrames(prefix, vizType, altText) {
+      const count = getVizFrameCount(vizType);
+      for (let idx = 0; idx < 3; idx++) {
+        const el = document.getElementById(`${prefix}-${idx}`);
+        if (!el) continue;
+        if (idx < count) {
+          const key = `${vizType}_${idx}`;
+          el.alt = `${altText || 'Ilustracja ćwiczenia'} (${idx + 1}/${count})`;
+          if (el.dataset.key !== key) {
+            el.dataset.key = key;
+            el.dataset.fb = '';
+            el.onerror = () => {
+              if (!el.dataset.fb) {
+                el.dataset.fb = '1';
+                el.src = getExerciseFrameFallbackUrl(vizType, idx);
+              }
+            };
+            el.src = getExerciseFrameUrl(vizType, idx);
+          }
+        } else {
+          el.removeAttribute('src');
+          el.dataset.key = '';
+          el.dataset.fb = '';
+          el.classList.remove('is-active');
         }
-      };
-      imgEl.src = getExerciseImageUrl(vizType);
+      }
+    }
+
+    function applyVizFrame(frameIdx) {
+      const ex = EXERCISES[state.currentIndex];
+      const count = getVizFrameCount(ex.viz);
+      const safeIdx = count > 1 ? Math.max(0, Math.min(count - 1, frameIdx)) : 0;
+      state.vizFrame = safeIdx;
+      ['viz-img', 'viz-zoom-img'].forEach((prefix) => {
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById(`${prefix}-${i}`);
+          if (el) el.classList.toggle('is-active', i === safeIdx);
+        }
+      });
+      const label = getVizPhaseLabel(ex.viz, safeIdx);
+      const pill = document.getElementById('viz-phase-pill');
+      const zoomPill = document.getElementById('viz-zoom-phase-pill');
+      if (pill) pill.textContent = label;
+      if (zoomPill) zoomPill.textContent = label;
+    }
+
+    function updateVizPauseUI() {
+      const ex = EXERCISES[state.currentIndex];
+      const animated = getVizFrameCount(ex.viz) > 1 && !state.customVideos[ex.id];
+      const btnPause = document.getElementById('btn-viz-pause');
+      const btnZoomPause = document.getElementById('btn-viz-zoom-pause');
+      const pill = document.getElementById('viz-phase-pill');
+      const zoomPill = document.getElementById('viz-zoom-phase-pill');
+      if (btnPause) {
+        btnPause.classList.toggle('hidden', !animated);
+        btnPause.textContent = state.vizPaused ? '▶' : '⏸';
+      }
+      if (btnZoomPause) {
+        btnZoomPause.classList.toggle('hidden', !animated);
+        btnZoomPause.textContent = state.vizPaused ? '▶ Wznów' : '⏸ Pauza';
+      }
+      if (pill) pill.classList.toggle('hidden', !animated);
+      if (zoomPill) zoomPill.classList.toggle('hidden', !animated);
+    }
+
+    function stopVizAnimator() {
+      if (state.vizTimer) {
+        clearTimeout(state.vizTimer);
+        state.vizTimer = null;
+      }
+      if (state.vizHoldStepTimer) {
+        clearTimeout(state.vizHoldStepTimer);
+        state.vizHoldStepTimer = null;
+      }
+    }
+
+    function syncHoldVizFrame(force = false) {
+      const ex = EXERCISES[state.currentIndex];
+      if (ex.viz !== 'hip9090' || state.customVideos[ex.id] || state.vizPaused || !state.holdRunning) return;
+      if (!force && state.vizLastHoldPhase === state.holdPhase) return;
+      state.vizLastHoldPhase = state.holdPhase;
+      if (state.vizHoldStepTimer) {
+        clearTimeout(state.vizHoldStepTimer);
+        state.vizHoldStepTimer = null;
+      }
+      if (state.holdPhase === 'hold') {
+        if (state.vizFrame < 2) {
+          applyVizFrame(1);
+          state.vizHoldStepTimer = setTimeout(() => {
+            state.vizHoldStepTimer = null;
+            applyVizFrame(2);
+          }, 220);
+        }
+      } else {
+        if (state.vizFrame === 2) {
+          applyVizFrame(1);
+          state.vizHoldStepTimer = setTimeout(() => {
+            state.vizHoldStepTimer = null;
+            applyVizFrame(0);
+          }, 220);
+        } else {
+          applyVizFrame(0);
+        }
+      }
+    }
+
+    function startVizAnimator(resetFrame = false) {
+      stopVizAnimator();
+      const ex = EXERCISES[state.currentIndex];
+      const count = getVizFrameCount(ex.viz);
+      if (resetFrame) {
+        state.vizStepIdx = 0;
+        state.vizLastHoldPhase = null;
+        applyVizFrame(0);
+      } else if (count <= 1) {
+        applyVizFrame(0);
+      }
+      updateVizPauseUI();
+      if (count <= 1 || state.vizPaused || state.customVideos[ex.id] || document.hidden) return;
+
+      if (ex.viz === 'hip9090') {
+        if (state.holdRunning) {
+          syncHoldVizFrame(true);
+          return;
+        }
+        const demoSeq = [
+          { f: 0, ms: 1300 },
+          { f: 1, ms: 360 },
+          { f: 2, ms: 3000 },
+          { f: 1, ms: 360 }
+        ];
+        const stepDemo = () => {
+          const item = demoSeq[state.vizStepIdx % demoSeq.length];
+          applyVizFrame(item.f);
+          state.vizStepIdx = (state.vizStepIdx + 1) % demoSeq.length;
+          state.vizTimer = setTimeout(stepDemo, item.ms);
+        };
+        stepDemo();
+      } else {
+        const rollSeq = [0, 1, 2, 1];
+        const stepRoll = () => {
+          const frame = rollSeq[state.vizStepIdx % rollSeq.length];
+          applyVizFrame(frame);
+          state.vizStepIdx = (state.vizStepIdx + 1) % rollSeq.length;
+          const stepMs = Math.max(380, Math.round((state.rollTempo * 1000) / 4));
+          state.vizTimer = setTimeout(stepRoll, stepMs);
+        };
+        stepRoll();
+      }
     }
 
     /* ===================================================================== */
@@ -1372,7 +1600,7 @@
 
     function renderVisualizationControls(ex) {
       const stageEl = document.getElementById('viz-stage');
-      const imgEl = document.getElementById('viz-img');
+      const wrapEl = document.getElementById('viz-img-wrap');
       const captionWrap = document.getElementById('viz-caption-wrap');
       const captionPill = document.getElementById('viz-caption-pill');
       const videoEl = document.getElementById('viz-custom-video');
@@ -1386,12 +1614,17 @@
       captionPill.textContent = meta.text;
       captionPill.className = `px-2.5 py-0.5 rounded-full bg-deepbg/90 border text-[10px] sm:text-xs font-extrabold tracking-wide shadow ${meta.cls}`;
 
+      const changed = state.vizCurrentKey !== ex.id;
+      state.vizCurrentKey = ex.id;
+
       const customUrl = state.customVideos[ex.id];
       if (customUrl) {
+        stopVizAnimator();
         stageEl.classList.add('hidden');
         captionWrap.classList.add('hidden');
         videoEl.classList.remove('hidden');
         clearBtn.classList.remove('hidden');
+        updateVizPauseUI();
         if (videoEl.src !== customUrl) {
           videoEl.src = customUrl;
           videoEl.play().catch(() => {});
@@ -1402,9 +1635,14 @@
         clearBtn.classList.add('hidden');
         stageEl.classList.remove('hidden');
         captionWrap.classList.remove('hidden');
-        setExerciseImg(imgEl, ex.viz);
-        imgEl.alt = ex.name;
-        imgEl.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        loadVizFrames('viz-img', ex.viz, ex.name);
+        if (wrapEl) wrapEl.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        if (state.zoomOpen) {
+          loadVizFrames('viz-zoom-img', ex.viz, ex.name);
+          const zoomWrap = document.getElementById('viz-zoom-wrap');
+          if (zoomWrap) zoomWrap.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        }
+        startVizAnimator(changed);
       }
     }
 
@@ -1719,6 +1957,7 @@
       const ratio = state.holdPhase === 'idle' ? 1 : Math.max(0, Math.min(1, state.holdTimeLeft / totalPhaseSec));
       ringEl.setAttribute('stroke-dashoffset', (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2));
       startBtn.textContent = state.holdRunning ? '⏸ Pauza' : `▶ Start ${sets} × ${holdSec} s`;
+      if (EXERCISES[state.currentIndex].viz === 'hip9090') syncHoldVizFrame();
     }
 
     function stopHoldTimer(keepTransition = false) {
@@ -1729,6 +1968,7 @@
         state.holdInterval = null;
       }
       updateHoldUI();
+      startVizAnimator(false);
     }
 
     function runHoldLoop() {
@@ -1738,6 +1978,7 @@
       const restSec = state.holdRestSec;
       state.holdRunning = true;
       updateHoldUI();
+      startVizAnimator(false);
 
       let lastTick = performance.now();
       state.holdInterval = setInterval(() => {
@@ -2388,8 +2629,11 @@
       updateWakeLockUI();
       document.getElementById('btn-toggle-wakelock').addEventListener('click', toggleWakeLock);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.wakeLockWanted && !state.wakeLock) {
-          requestWakeLock();
+        if (document.visibilityState === 'visible') {
+          if (state.wakeLockWanted && !state.wakeLock) requestWakeLock();
+          startVizAnimator(false);
+        } else {
+          stopVizAnimator();
         }
       });
 
@@ -2486,9 +2730,26 @@
         }
       });
 
-      // Wizualizacja: Powiększenie i własne wideo
+      // Wizualizacja: Pauza animacji, klatka po kliknięciu, Powiększenie i własne wideo
+      const toggleVizPause = () => {
+        const ex = EXERCISES[state.currentIndex];
+        if (getVizFrameCount(ex.viz) <= 1) return;
+        state.vizPaused = !state.vizPaused;
+        startVizAnimator(false);
+      };
+      const stepPausedVizFrame = () => {
+        const ex = EXERCISES[state.currentIndex];
+        const count = getVizFrameCount(ex.viz);
+        if (!state.vizPaused || count <= 1 || state.customVideos[ex.id]) return;
+        applyVizFrame((state.vizFrame + 1) % count);
+      };
+      document.getElementById('btn-viz-pause').addEventListener('click', toggleVizPause);
+      document.getElementById('btn-viz-zoom-pause').addEventListener('click', toggleVizPause);
+      document.getElementById('viz-stage').addEventListener('click', stepPausedVizFrame);
+      document.getElementById('viz-zoom-stage').addEventListener('click', stepPausedVizFrame);
+
       const zoomModal = document.getElementById('viz-zoom-modal');
-      const zoomImg = document.getElementById('viz-zoom-img');
+      const zoomWrap = document.getElementById('viz-zoom-wrap');
       const zoomCaption = document.getElementById('viz-zoom-caption');
 
       document.getElementById('btn-viz-zoom').addEventListener('click', () => {
@@ -2501,9 +2762,10 @@
         const meta = getVizMeta(ex.viz);
         zoomCaption.textContent = meta.text;
         zoomCaption.className = `px-3 py-1 rounded-full bg-deepbg/90 border text-xs font-extrabold shadow ${meta.cls}`;
-        setExerciseImg(zoomImg, ex.viz);
-        zoomImg.alt = ex.name;
-        zoomImg.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        loadVizFrames('viz-zoom-img', ex.viz, ex.name);
+        if (zoomWrap) zoomWrap.style.transform = isLeftSide(ex.side) ? 'scaleX(-1)' : '';
+        applyVizFrame(state.vizFrame);
+        updateVizPauseUI();
         state.zoomOpen = true;
         zoomModal.classList.remove('hidden');
       });

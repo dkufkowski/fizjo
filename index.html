@@ -1420,18 +1420,18 @@
     }
 
     function getExerciseImageUrl(vizType) {
-      return getExerciseFrameUrl(vizType, 0);
+      return `assets/ex_${vizType}.webp`;
     }
 
     function getExerciseImageFallbackUrl(vizType) {
-      return getExerciseFrameFallbackUrl(vizType, 0);
+      return `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
     }
 
     function getVizPhaseLabel(vizType, frameIdx) {
       if (vizType === 'hip9090') {
         return ['●○○ Pozycja 90/90', '○●○ Unoszenie', '○○● Trzymaj piętę'][frameIdx] || '●○○ Pozycja 90/90';
       }
-      return ['●○○ Start', '○●○ Środek', '○○● Zakres'][frameIdx] || '●○○ Start';
+      return ['●○○ Początek', '○●○ Środek', '○○● Koniec'][frameIdx] || '○●○ Środek';
     }
 
     function loadVizFrames(prefix, vizType, altText) {
@@ -1547,7 +1547,7 @@
       if (resetFrame) {
         state.vizStepIdx = 0;
         state.vizLastHoldPhase = null;
-        applyVizFrame(0);
+        applyVizFrame(ex.viz !== 'hip9090' && count > 1 ? 1 : 0);
       } else if (count <= 1) {
         applyVizFrame(0);
       }
@@ -1573,7 +1573,7 @@
         };
         stepDemo();
       } else {
-        const rollSeq = [0, 1, 2, 1];
+        const rollSeq = [1, 0, 1, 2];
         const stepRoll = () => {
           const frame = rollSeq[state.vizStepIdx % rollSeq.length];
           applyVizFrame(frame);

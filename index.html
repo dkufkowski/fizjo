@@ -124,7 +124,7 @@
           <div>
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight text-white">FizjoTrening</h1>
             <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400">
-              <span id="header-progress-text" class="font-bold text-emerald-400">0 / 15</span>
+              <span id="header-progress-text" class="font-bold text-emerald-400">0 / 19</span>
               <span>•</span>
               <span id="header-streak" class="inline-flex items-center gap-1 text-amber-400 font-bold">🔥 0 dni</span>
             </div>
@@ -284,7 +284,7 @@
         </div>
       </div>
 
-      <!-- PANEL DLA WAŁKA (ĆWICZENIA 1–13) -->
+      <!-- PANEL DLA WAŁKA (ĆWICZENIA 1–17) -->
       <div id="panel-roll" class="bg-cardbg border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5 sm:space-y-4">
         <div>
           <div class="flex items-center justify-between gap-3">
@@ -471,12 +471,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ZAKŁADKA 2: LISTA (15)                                              -->
+    <!-- ZAKŁADKA 2: LISTA (19)                                              -->
     <!-- =================================================================== -->
     <section id="tab-list" class="hidden space-y-5">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl font-extrabold text-white">Plan dnia (15 ćwiczeń)</h2>
+          <h2 class="text-xl font-extrabold text-white">Plan dnia (19 ćwiczeń)</h2>
           <p class="text-xs text-slate-400">Rozwiń ćwiczenie, aby zobaczyć ilustrację i wskazówkę.</p>
         </div>
         <button id="btn-reset-day" type="button"
@@ -645,7 +645,7 @@
       </button>
       <button data-tab="list" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold transition">
         <span class="text-lg leading-none mb-0.5">📋</span>
-        <span>Lista (15)</span>
+        <span>Lista (19)</span>
       </button>
       <button data-tab="camera" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold transition">
         <span class="text-lg leading-none mb-0.5">📷</span>
@@ -765,144 +765,185 @@
     'use strict';
 
     /**
-     * Lista 15 ćwiczeń na podstawie nagrań z gabinetu (IMG_1579 – IMG_1601).
+     * Lista 19 ćwiczeń na podstawie nagrań z gabinetu (IMG_1579 – IMG_1601)
+     * oraz korekt zakresów i kolejności użytkownika.
      * Domyślne dawki (20 powt. / 8 × 5 s) są konfigurowalnym punktem wyjścia —
      * warto je potwierdzić ze swoim fizjoterapeutą.
      */
     const EXERCISES = [
       {
         id: 1,
-        name: '1. Podudzie (przód-bok przy piszczeli) – Prawa',
+        name: '1. Podudzie (cała łydka przy piszczeli: kolano–kostka) – Prawa',
         spokenName: 'Podudzie przy piszczeli, prawa noga',
         viz: 'calf',
         side: 'PRAWA',
         mode: 'roll',
         camThreshold: 0.06,
-        tip: 'Klęk podparty, wałek lekko przed sobą. Zrotuj nogę lekko do środka i pracuj wyłącznie po mięśniu po bocznej stronie kości piszczelowej (omijaj samą piszczel, rzepkę i staw skokowy). Utrzymuj umiarkowany, dobrze tolerowany nacisk — przerwij przy ostrym lub promieniującym bólu.'
+        tip: 'Klęk podparty, wałek pod jedną nogą, druga klęczy poza wałkiem. Pracuj w pełnym zakresie od tuż pod kolanem aż do okolicy nad kostką po bocznej stronie kości piszczelowej (omijaj samą piszczel, rzepkę i staw skokowy). Utrzymuj umiarkowany, dobrze tolerowany nacisk — przerwij przy ostrym lub promieniującym bólu.'
       },
       {
         id: 2,
-        name: '2. Podudzie (przód-bok przy piszczeli) – Lewa',
+        name: '2. Podudzie (cała łydka przy piszczeli: kolano–kostka) – Lewa',
         spokenName: 'Podudzie przy piszczeli, lewa noga',
         viz: 'calf',
         side: 'LEWA',
         mode: 'roll',
         camThreshold: 0.06,
-        tip: 'Klęk podparty, wałek lekko przed sobą. Zrotuj nogę lekko do środka i pracuj wyłącznie po mięśniu po bocznej stronie kości piszczelowej (omijaj samą piszczel, rzepkę i staw skokowy). Utrzymuj umiarkowany, dobrze tolerowany nacisk — przerwij przy ostrym lub promieniującym bólu.'
+        tip: 'Klęk podparty, wałek pod jedną nogą, druga klęczy poza wałkiem. Pracuj w pełnym zakresie od tuż pod kolanem aż do okolicy nad kostką po bocznej stronie kości piszczelowej (omijaj samą piszczel, rzepkę i staw skokowy). Utrzymuj umiarkowany, dobrze tolerowany nacisk — przerwij przy ostrym lub promieniującym bólu.'
       },
       {
         id: 3,
-        name: '3. Przód ud (przed kolanem, obustronnie)',
-        spokenName: 'Przód ud przed kolanem, obie nogi',
+        name: '3. Przód ud (całe udo: od pasa nad kolana, obustronnie)',
+        spokenName: 'Przód ud od pasa nad kolana, obie nogi',
         viz: 'quads',
         side: 'OBUSTRONNIE',
         mode: 'roll',
         camThreshold: 0.04,
-        tip: 'Podpór przodem na przedramionach, dłonie płasko na ziemi. Mały, kontrolowany zakres ruchu — roluj tylko dolną część ud tuż przed kolanem (nie po rzepce i nie po całym udzie). Utrzymuj mięśnie rozluźnione i umiarkowany, komfortowy nacisk.'
+        tip: 'Podpór przodem na przedramionach, dłonie płasko na ziemi. Roluj całe przody obu ud w pełnym zakresie — od linii pasa/biodra aż tuż nad rzepki (nie wjeżdżaj na same rzepki). Utrzymuj neutralny kręgosłup, mięśnie ud możliwie rozluźnione i komfortowy nacisk.'
       },
       {
         id: 4,
-        name: '4. Jedno udo (przed kolanem) – Prawa',
-        spokenName: 'Jedno udo przed kolanem, prawa noga',
+        name: '4. Jedno udo przód-bok zewnętrzny (od pasa nad kolano) – Prawa',
+        spokenName: 'Jedno udo przód-bok zewnętrzny, prawa noga',
         viz: 'single_quad',
         side: 'PRAWA',
         mode: 'roll',
         camThreshold: 0.04,
-        tip: 'Podpór na przedramionach, jedno udo na wałku, druga noga ugięta i odwiedziona do boku dla stabilizacji. Mały, kontrolowany zakres ruchu — pracuj tylko tuż nad kolanem (omijając rzepkę i cały staw). Utrzymuj udo rozluźnione i kontroluj siłę nacisku.'
+        tip: 'Podpór na przedramionach, jedno udo na wałku lekko zrotowane na stronę przednio-boczną (bardziej od zewnątrz), druga noga ugięta ~90° w bok na macie. Roluj całe udo od linii pasa/biodra aż tuż nad kolano (omijaj rzepkę i kość biodrową).'
       },
       {
         id: 5,
-        name: '5. Jedno udo (przed kolanem) – Lewa',
-        spokenName: 'Jedno udo przed kolanem, lewa noga',
+        name: '5. Jedno udo przód-bok zewnętrzny (od pasa nad kolano) – Lewa',
+        spokenName: 'Jedno udo przód-bok zewnętrzny, lewa noga',
         viz: 'single_quad',
         side: 'LEWA',
         mode: 'roll',
         camThreshold: 0.04,
-        tip: 'Podpór na przedramionach, jedno udo na wałku, druga noga ugięta i odwiedziona do boku dla stabilizacji. Mały, kontrolowany zakres ruchu — pracuj tylko tuż nad kolanem (omijając rzepkę i cały staw). Utrzymuj udo rozluźnione i kontroluj siłę nacisku.'
+        tip: 'Podpór na przedramionach, jedno udo na wałku lekko zrotowane na stronę przednio-boczną (bardziej od zewnątrz), druga noga ugięta ~90° w bok na macie. Roluj całe udo od linii pasa/biodra aż tuż nad kolano (omijaj rzepkę i kość biodrową).'
       },
       {
         id: 6,
-        name: '6. Pośladek – Prawy',
+        name: '6. Pośladek boczno-tylny (nogi z przodu razem) – Prawy',
         spokenName: 'Pośladek prawy',
         viz: 'glute',
         side: 'PRAWY',
         mode: 'roll',
         camThreshold: 0.055,
-        tip: 'Siad półbokiem na wałku pod jednym pośladkiem, kolana blisko siebie, podpór z tyłu na dłoni lub przedramieniu. Pracuj powoli z umiarkowanym, dobrze tolerowanym naciskiem. Dyskomfort nie jest celem — przy ostrym, kłującym, drętwiejącym lub promieniującym bólu (np. wzdłuż nogi) natychmiast zmniejsz nacisk lub przerwij.'
+        tip: 'Siad półbokiem na wałku wyraźnie bardziej na boku jednego pośladka (drugi pośladek uniesiony), obie nogi i kolana złączone blisko siebie z przodu, podpór z tyłu na dłoni lub przedramieniu. Pracuj powoli z umiarkowanym naciskiem — przerwij przy ostrym lub promieniującym bólu.'
       },
       {
         id: 7,
-        name: '7. Pośladek – Lewy',
+        name: '7. Pośladek boczno-tylny (nogi z przodu razem) – Lewy',
         spokenName: 'Pośladek lewy',
         viz: 'glute',
         side: 'LEWY',
         mode: 'roll',
         camThreshold: 0.055,
-        tip: 'Siad półbokiem na wałku pod jednym pośladkiem, kolana blisko siebie, podpór z tyłu na dłoni lub przedramieniu. Pracuj powoli z umiarkowanym, dobrze tolerowanym naciskiem. Dyskomfort nie jest celem — przy ostrym, kłującym, drętwiejącym lub promieniującym bólu (np. wzdłuż nogi) natychmiast zmniejsz nacisk lub przerwij.'
+        tip: 'Siad półbokiem na wałku wyraźnie bardziej na boku jednego pośladka (drugi pośladek uniesiony), obie nogi i kolana złączone blisko siebie z przodu, podpór z tyłu na dłoni lub przedramieniu. Pracuj powoli z umiarkowanym naciskiem — przerwij przy ostrym lub promieniującym bólu.'
       },
       {
         id: 8,
-        name: '8. Boczna strona miednicy (góra biodra) – Prawa',
-        spokenName: 'Boczna strona biodra, prawa strona',
+        name: '8. Góra pośladka (wyżej nad pośladkiem) – Prawy',
+        spokenName: 'Góra pośladka, prawa strona',
+        viz: 'glute_upper',
+        side: 'PRAWY',
+        mode: 'roll',
+        camThreshold: 0.055,
+        tip: 'Ta sama pozycja co w ćw. 6–7 (ciężar na jednym pośladku, obie nogi z przodu razem), ale wałek przesunięty wyżej — na górną część pośladka tuż poniżej linii grzebienia biodrowego. Nie wjeżdżaj na odcinek lędźwiowy ani kość krzyżową; utrzymuj umiarkowany nacisk.'
+      },
+      {
+        id: 9,
+        name: '9. Góra pośladka (wyżej nad pośladkiem) – Lewy',
+        spokenName: 'Góra pośladka, lewa strona',
+        viz: 'glute_upper',
+        side: 'LEWY',
+        mode: 'roll',
+        camThreshold: 0.055,
+        tip: 'Ta sama pozycja co w ćw. 6–7 (ciężar na jednym pośladku, obie nogi z przodu razem), ale wałek przesunięty wyżej — na górną część pośladka tuż poniżej linii grzebienia biodrowego. Nie wjeżdżaj na odcinek lędźwiowy ani kość krzyżową; utrzymuj umiarkowany nacisk.'
+      },
+      {
+        id: 10,
+        name: '10. Bok pośladka / góra biodra (krótki ruch ~10 cm) – Prawa',
+        spokenName: 'Bok pośladka, prawa strona',
         viz: 'side_hip',
         side: 'PRAWA',
         mode: 'roll',
         camThreshold: 0.035,
-        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Wałek ustaw w tkankach miękkich poniżej grzebienia biodrowego — omijaj bezpośrednio wystającą kość biodrową (krętarz). Bardzo krótki, wolny ruch ok. 10 cm przy umiarkowanym nacisku kontrolowanym górną stopą.'
+        tip: 'Leżenie na prawym boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Wałek ustaw wyłącznie pod miękkim bokiem pośladka poniżej grzebienia biodrowego (omijaj wystającą kość biodrową/krętarz). Krótki, wolny ruch ok. 10 cm — po zakończeniu zostań na tym samym boku do ćw. 11.'
       },
       {
-        id: 9,
-        name: '9. Boczna strona miednicy (góra biodra) – Lewa',
-        spokenName: 'Boczna strona biodra, lewa strona',
-        viz: 'side_hip',
-        side: 'LEWA',
-        mode: 'roll',
-        camThreshold: 0.035,
-        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Wałek ustaw w tkankach miękkich poniżej grzebienia biodrowego — omijaj bezpośrednio wystającą kość biodrową (krętarz). Bardzo krótki, wolny ruch ok. 10 cm przy umiarkowanym nacisku kontrolowanym górną stopą.'
-      },
-      {
-        id: 10,
-        name: '10. Boczna strona uda – Prawa',
+        id: 11,
+        name: '11. Boczna strona uda (od biodra nad kolano) – Prawa',
         spokenName: 'Boczna strona uda, prawa noga',
         viz: 'it_band',
         side: 'PRAWA',
         mode: 'roll',
         camThreshold: 0.075,
-        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Przesuń wałek o szerokość dłoni niżej na bok uda i roluj spokojnym, płynnym ruchem między biodrem a okolicą nad kolanem (omijając sam staw kolanowy i kość biodrową). Celem jest komfort i tolerancja ruchu — reguluj nacisk górną stopą, unikaj silnego bólu.'
+        tip: 'Bez zmiany boku: zostań na prawym boku i przesuń wałek o szerokość dłoni niżej na bok uda. Roluj płynnym ruchem między biodrem a okolicą nad kolanem (omijając sam staw kolanowy i kość biodrową). Reguluj nacisk górną stopą, unikaj silnego bólu.'
       },
       {
-        id: 11,
-        name: '11. Boczna strona uda – Lewa',
+        id: 12,
+        name: '12. Bok pośladka / góra biodra (krótki ruch ~10 cm) – Lewa',
+        spokenName: 'Bok pośladka, lewa strona',
+        viz: 'side_hip',
+        side: 'LEWA',
+        mode: 'roll',
+        camThreshold: 0.035,
+        tip: 'Leżenie na lewym boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Wałek ustaw wyłącznie pod miękkim bokiem pośladka poniżej grzebienia biodrowego (omijaj wystającą kość biodrową/krętarz). Krótki, wolny ruch ok. 10 cm — po zakończeniu zostań na tym samym boku do ćw. 13.'
+      },
+      {
+        id: 13,
+        name: '13. Boczna strona uda (od biodra nad kolano) – Lewa',
         spokenName: 'Boczna strona uda, lewa noga',
         viz: 'it_band',
         side: 'LEWA',
         mode: 'roll',
         camThreshold: 0.075,
-        tip: 'Leżenie na boku na przedramieniu, dolna noga prosta, górna ugięta ze stopą na podłodze. Przesuń wałek o szerokość dłoni niżej na bok uda i roluj spokojnym, płynnym ruchem między biodrem a okolicą nad kolanem (omijając sam staw kolanowy i kość biodrową). Celem jest komfort i tolerancja ruchu — reguluj nacisk górną stopą, unikaj silnego bólu.'
-      },
-      {
-        id: 12,
-        name: '12. Przywodziciele (wewnętrzna strona uda) – Prawa',
-        spokenName: 'Przywodziciele, prawa noga',
-        viz: 'adductors',
-        side: 'PRAWA',
-        mode: 'roll',
-        camThreshold: 0.06,
-        tip: 'Podpór na przedramionach, noga odwiedziona w bok z prostym kolanem. Roluj wyłącznie dolną i środkową część wewnętrznej strony uda — od okolicy nad kolanem maksymalnie do ok. 2/3 długości uda. Nie wjeżdżaj wałkiem w pachwinę (przebiegają tam ważne naczynia krwionośne i nerwy).'
-      },
-      {
-        id: 13,
-        name: '13. Przywodziciele (wewnętrzna strona uda) – Lewa',
-        spokenName: 'Przywodziciele, lewa noga',
-        viz: 'adductors',
-        side: 'LEWA',
-        mode: 'roll',
-        camThreshold: 0.06,
-        tip: 'Podpór na przedramionach, noga odwiedziona w bok z prostym kolanem. Roluj wyłącznie dolną i środkową część wewnętrznej strony uda — od okolicy nad kolanem maksymalnie do ok. 2/3 długości uda. Nie wjeżdżaj wałkiem w pachwinę (przebiegają tam ważne naczynia krwionośne i nerwy).'
+        tip: 'Bez zmiany boku: zostań na lewym boku i przesuń wałek o szerokość dłoni niżej na bok uda. Roluj płynnym ruchem między biodrem a okolicą nad kolanem (omijając sam staw kolanowy i kość biodrową). Reguluj nacisk górną stopą, unikaj silnego bólu.'
       },
       {
         id: 14,
-        name: '14. Rotacja wewnętrzna biodra 90/90 – Prawa',
+        name: '14. Przywodziciele – dół (od kolana do połowy uda) – Prawa',
+        spokenName: 'Przywodziciele dół, od kolana do połowy uda, prawa noga',
+        viz: 'adductors_low',
+        side: 'PRAWA',
+        mode: 'roll',
+        camThreshold: 0.06,
+        tip: 'Podpór na przedramionach, noga odwiedziona w bok z prostym kolanem. Roluj wyłącznie dolną połowę wewnętrznej strony uda — od okolicy nad kolanem do połowy uda. Utrzymuj umiarkowany, dobrze tolerowany nacisk.'
+      },
+      {
+        id: 15,
+        name: '15. Przywodziciele – góra (od połowy uda wyżej) – Prawa',
+        spokenName: 'Przywodziciele góra, od połowy uda wyżej, prawa noga',
+        viz: 'adductors_high',
+        side: 'PRAWA',
+        mode: 'roll',
+        camThreshold: 0.06,
+        tip: 'Ta sama pozycja z prostym kolanem — roluj wyższą część wewnętrznej strony uda od połowy w górę. Zatrzymuj się bezpiecznie przed samą pachwiną (nie dociskaj naczyń i nerwów w pachwinie).'
+      },
+      {
+        id: 16,
+        name: '16. Przywodziciele – dół (od kolana do połowy uda) – Lewa',
+        spokenName: 'Przywodziciele dół, od kolana do połowy uda, lewa noga',
+        viz: 'adductors_low',
+        side: 'LEWA',
+        mode: 'roll',
+        camThreshold: 0.06,
+        tip: 'Podpór na przedramionach, noga odwiedziona w bok z prostym kolanem. Roluj wyłącznie dolną połowę wewnętrznej strony uda — od okolicy nad kolanem do połowy uda. Utrzymuj umiarkowany, dobrze tolerowany nacisk.'
+      },
+      {
+        id: 17,
+        name: '17. Przywodziciele – góra (od połowy uda wyżej) – Lewa',
+        spokenName: 'Przywodziciele góra, od połowy uda wyżej, lewa noga',
+        viz: 'adductors_high',
+        side: 'LEWA',
+        mode: 'roll',
+        camThreshold: 0.06,
+        tip: 'Ta sama pozycja z prostym kolanem — roluj wyższą część wewnętrznej strony uda od połowy w górę. Zatrzymuj się bezpiecznie przed samą pachwiną (nie dociskaj naczyń i nerwów w pachwinie).'
+      },
+      {
+        id: 18,
+        name: '18. Rotacja wewnętrzna biodra 90/90 – Prawa',
         spokenName: 'Rotacja biodra 90 na 90, prawa strona',
         viz: 'hip9090',
         side: 'PRAWA',
@@ -911,8 +952,8 @@
         tip: 'Obie nogi pod kątem ~90°, oprzyj się na łokciu po stronie przedniej nogi. Zablokuj miednicę (nie skręcaj tułowia), wbij mocno kolano pracującej nogi w ziemię i unoś stopę prowadząc ruch piętą (nie ściągaj palców w dół). Wykonuj ruch wyłącznie w bezbolesnym zakresie biodra; przy kłuciu lub szczypaniu w pachwinie zmniejsz zakres lub przerwij.'
       },
       {
-        id: 15,
-        name: '15. Rotacja wewnętrzna biodra 90/90 – Lewa',
+        id: 19,
+        name: '19. Rotacja wewnętrzna biodra 90/90 – Lewa',
         spokenName: 'Rotacja biodra 90 na 90, lewa strona',
         viz: 'hip9090',
         side: 'LEWA',
@@ -953,7 +994,7 @@
       vizLastHoldPhase: null,
       vizCurrentKey: null,
 
-      // Wałek (1–13) + konfigurowalne dawkowanie
+      // Wałek (1–17) + konfigurowalne dawkowanie
       rollCount: 0,
       rollTarget: 20,
       rollTempo: 3.0,
@@ -970,7 +1011,7 @@
       transitionLastSpokenSec: null,
       transitionTimer: null,
 
-      // Stoper 90/90 (14–15) + konfigurowalne dawkowanie
+      // Stoper 90/90 (18–19) + konfigurowalne dawkowanie
       holdSets: 8,
       holdSec: 5,
       holdRestSec: 3,
@@ -1373,22 +1414,37 @@
     function getVizMeta(vizType) {
       switch (vizType) {
         case 'calf':
-          return { text: 'Obok kości (piszczeli)', cls: 'border-rose-400/50 text-rose-300' };
+          return { text: 'Cała łydka obok piszczeli: kolano ↔ kostka', cls: 'border-rose-400/50 text-rose-300' };
         case 'quads':
-          return { text: 'Mały zakres • tuż przed kolanem', cls: 'border-amber-400/55 text-amber-300' };
+          return { text: 'Całe przody ud: od pasa nad kolana', cls: 'border-amber-400/55 text-amber-300' };
         case 'single_quad':
-          return { text: 'Mały zakres • tuż przed kolanem', cls: 'border-amber-400/55 text-amber-300' };
+          return { text: 'Przód-bok zewnętrzny uda: od pasa nad kolano', cls: 'border-amber-400/55 text-amber-300' };
         case 'glute':
-          return { text: 'Umiarkowany nacisk na pośladek', cls: 'border-rose-400/50 text-rose-300' };
+          return { text: 'Bok jednego pośladka • nogi z przodu razem', cls: 'border-rose-400/50 text-rose-300' };
+        case 'glute_upper':
+          return { text: 'Góra pośladka (wyżej, poniżej lędźwi)', cls: 'border-rose-400/50 text-rose-300' };
         case 'side_hip':
-          return { text: 'Krótki ruch punktowy ~10 cm', cls: 'border-amber-400/55 text-amber-300' };
+          return { text: 'Tylko bok pośladka • krótki ruch ~10 cm', cls: 'border-amber-400/55 text-amber-300' };
         case 'it_band':
-          return { text: 'Płynny ruch: od biodra nad kolano', cls: 'border-sky-400/50 text-sky-300' };
-        case 'adductors':
-          return { text: 'Proste kolano • bez ucisku pachwiny', cls: 'border-rose-400/50 text-rose-300' };
+          return { text: 'Bok uda: od biodra nad kolano', cls: 'border-sky-400/50 text-sky-300' };
+        case 'adductors_low':
+          return { text: 'Przywodziciele dół: od kolana do połowy uda', cls: 'border-sky-400/50 text-sky-300' };
+        case 'adductors_high':
+          return { text: 'Przywodziciele góra: od połowy wyżej (przed pachwiną)', cls: 'border-rose-400/50 text-rose-300' };
         default:
           return { text: 'Kolano w ziemię • Pięta w górę', cls: 'border-emerald-400/55 text-emerald-300' };
       }
+    }
+
+    // Tymczasowe aliasy grafik dla nowo dodanych/podzielonych ćwiczeń (do czasu wygenerowania dedykowanych klatek)
+    const VIZ_ASSET_ALIAS = {
+      glute_upper: 'glute',
+      adductors_low: 'adductors',
+      adductors_high: 'adductors'
+    };
+
+    function resolveVizAsset(vizType) {
+      return VIZ_ASSET_ALIAS[vizType] || vizType;
     }
 
     // Liczba zweryfikowanych klatek animacji 3D dla każdego typu wizualizacji
@@ -1404,27 +1460,29 @@
     };
 
     function getVizFrameCount(vizType) {
-      return VIZ_FRAME_COUNTS[vizType] || 1;
+      return VIZ_FRAME_COUNTS[resolveVizAsset(vizType)] || 1;
     }
 
     function getExerciseFrameUrl(vizType, idx) {
+      const asset = resolveVizAsset(vizType);
       return getVizFrameCount(vizType) > 1
-        ? `assets/ex_${vizType}_${idx}.webp`
-        : `assets/ex_${vizType}.webp`;
+        ? `assets/ex_${asset}_${idx}.webp`
+        : `assets/ex_${asset}.webp`;
     }
 
     function getExerciseFrameFallbackUrl(vizType, idx) {
+      const asset = resolveVizAsset(vizType);
       return getVizFrameCount(vizType) > 1
-        ? `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}_${idx}.webp`
-        : `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
+        ? `https://dkufkowski.github.io/fizjo/assets/ex_${asset}_${idx}.webp`
+        : `https://dkufkowski.github.io/fizjo/assets/ex_${asset}.webp`;
     }
 
     function getExerciseImageUrl(vizType) {
-      return `assets/ex_${vizType}.webp`;
+      return `assets/ex_${resolveVizAsset(vizType)}.webp`;
     }
 
     function getExerciseImageFallbackUrl(vizType) {
-      return `https://dkufkowski.github.io/fizjo/assets/ex_${vizType}.webp`;
+      return `https://dkufkowski.github.io/fizjo/assets/ex_${resolveVizAsset(vizType)}.webp`;
     }
 
     function getVizPhaseLabel(vizType, frameIdx) {
@@ -1987,10 +2045,10 @@
         lastTick = now;
         state.holdTimeLeft -= dt;
 
-        // Odliczanie głosowe w trakcie trzymania
+        // Odliczanie głosowe w trakcie trzymania ("Trzymaj!" na starcie, potem po 1 s: 4, 3, 2, 1)
         if (state.holdPhase === 'hold' && state.holdTimeLeft > 0) {
           const secCeil = Math.ceil(state.holdTimeLeft);
-          if (secCeil !== state.holdLastSpokenSec && secCeil >= 1 && secCeil <= Math.min(4, holdSec - 1)) {
+          if (secCeil !== state.holdLastSpokenSec && secCeil >= 1 && secCeil <= holdSec - 1) {
             state.holdLastSpokenSec = secCeil;
             speak(String(secCeil));
           }
@@ -2003,7 +2061,7 @@
             state.holdTimeLeft = holdSec;
             state.holdLastSpokenSec = holdSec;
             playBeep(659, 0.14, 'sine', 0.11);
-            speak(`Trzymaj! ${holdSec}`);
+            speak('Trzymaj!');
           } else if (state.holdPhase === 'hold') {
             if (state.holdRep >= sets) {
               state.holdPhase = 'done';
@@ -2040,7 +2098,7 @@
       state.holdTimeLeft = holdSec;
       state.holdLastSpokenSec = holdSec;
       playBeep(659, 0.14, 'sine', 0.11);
-      speak(`Trzymaj! ${holdSec}`);
+      speak('Trzymaj!');
       runHoldLoop();
     }
 
@@ -2064,7 +2122,7 @@
     }
 
     /* ===================================================================== */
-    /* ZAKŁADKA 2: LISTA (15) Z PODGLĄDEM ILUSTRACJI SVG                     */
+    /* ZAKŁADKA 2: LISTA (19) Z PODGLĄDEM ILUSTRACJI 3D                      */
     /* ===================================================================== */
     function renderChecklist() {
       const container = document.getElementById('checklist-container');
